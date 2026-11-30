@@ -82,7 +82,7 @@ for rf in AGENTS.md CLAUDE.md GEMINI.md .agents/rules/agent-workflow.md; do
           exit 3
         fi
         if git -C "$REPO" check-ignore -q "$rf" 2>/dev/null; then
-          echo "LOCAL_RULE_LINK: $REPO/$rf -> $link_target (ignored by Git; excluded from freeze fingerprint)"
+          echo "LOCAL_RULE_FILE: $REPO/$rf -> $link_target (ignored by Git; excluded from freeze fingerprint)"
         else
           echo "ERROR: local workflow rule symlink '$REPO/$rf' is not ignored by Git." >&2
           echo "Add '/$rf' to $(git -C "$REPO" rev-parse --git-path info/exclude) per ~/agent-workflow/shared/workflow-directory.md" >&2
@@ -90,6 +90,16 @@ for rf in AGENTS.md CLAUDE.md GEMINI.md .agents/rules/agent-workflow.md; do
         fi
         ;;
     esac
+  elif [ -f "$REPO/$rf" ] && [ -z "$(git -C "$REPO" ls-files -- "$rf" | head -n 1)" ]; then
+    if grep -q 'agent-workflow 工作区常驻守则' "$REPO/$rf" 2>/dev/null; then
+      if git -C "$REPO" check-ignore -q "$rf" 2>/dev/null; then
+        echo "LOCAL_RULE_FILE: $REPO/$rf (copied workflow rule, ignored by Git; excluded from freeze fingerprint)"
+      else
+        echo "ERROR: untracked workflow rule copy '$REPO/$rf' is not ignored by Git." >&2
+        echo "Add '/$rf' to $(git -C "$REPO" rev-parse --git-path info/exclude) per ~/agent-workflow/shared/workflow-directory.md" >&2
+        exit 3
+      fi
+    fi
   fi
 done
 echo ""
@@ -189,6 +199,7 @@ while i < len(entries):
     rel_bytes = entry[3:]
     rel = rel_bytes.decode("utf-8", errors="surrogateescape")
     if status[0] in ("R", "C") or status[1] in ("R", "C"):
+        # Rename/copy in -z outputs new path then old path
         if i < len(entries):
             i += 1
     full = os.path.join(repo, rel)

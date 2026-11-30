@@ -1,23 +1,23 @@
-# 裁决 Agent（Arbiter）挂载方式与兜底开场卡
+# 裁决 Agent（Arbiter）技能安装与兜底开场卡
 
-> 裁决会话每个项目一个、长期复用，独立维护 `.workflow/<project>-arbiter-handoff.md` 作为上下文压缩（`/compact`）与跨窗口恢复锚点。日常推进中，上下游交接与 `/compact` 恢复指令均由 Agent 自动生成填好真实路径的代码块，本文件仅用于首次挂载技能、更换裁决模型校准或兜底恢复。
+> 裁决会话每个项目一个、长期复用，独立维护 `.workflow/<project>-arbiter-handoff.md` 作为上下文压缩（`/compact`）与跨窗口恢复锚点。日常推进中，上下游交接与 `/compact` 恢复指令均由 Agent 自动生成填好真实路径的代码块，本文件仅用于首次安装技能、更换裁决模型校准或兜底恢复。
 
-## 1. 纯技能挂载方式（可选方式，全宿主工具统一）
+## 1. 纯技能复制安装（可选方式，全宿主工具统一）
 
-若裁决工具支持读取 `<skill-name>/SKILL.md`（例如 Antigravity、Claude Code、Codex CLI、OpenCode），只需将 `arbiter-workflow` 单个目录软链过去：
+若裁决工具支持读取 `<skill-name>/SKILL.md`（例如 Antigravity、Claude Code、Codex CLI、OpenCode），只需将 `arbiter-workflow` 单个目录复制过去（更新 `~/agent-workflow` 后重新执行即可刷新）：
 
 ```bash
 # Antigravity：
 mkdir -p ~/.gemini/config/skills
-ln -sfn ~/agent-workflow/arbiter/skills/arbiter-workflow ~/.gemini/config/skills/arbiter-workflow
+cp -r ~/agent-workflow/arbiter/skills/arbiter-workflow ~/.gemini/config/skills/
 
 # Claude Code：
 mkdir -p ~/.claude/skills
-ln -sfn ~/agent-workflow/arbiter/skills/arbiter-workflow ~/.claude/skills/arbiter-workflow
+cp -r ~/agent-workflow/arbiter/skills/arbiter-workflow ~/.claude/skills/
 
 # Codex CLI：
 mkdir -p ~/.codex/skills
-ln -sfn ~/agent-workflow/arbiter/skills/arbiter-workflow ~/.codex/skills/arbiter-workflow
+cp -r ~/agent-workflow/arbiter/skills/arbiter-workflow ~/.codex/skills/
 ```
 
 ## 2. `/compact` 恢复与裸工具兜底开场指令

@@ -6,7 +6,7 @@
 
 > 本文件是本项目“防到什么程度”的唯一依据，由维护者（用户）拍板，编写 Agent 与评审 Agent 都不得自行扩大。评审提示词必须引用本文件的绝对路径。契约外场景一律只记观察，不要求改代码、不要求补测试。
 >
-> 存放位置：`<repo>/.workflow/<project>-risk-contract.md`。`.workflow/` 被 `.git/info/exclude` 忽略，修改契约不会改变仓库指纹（约定见 [`workflow-directory.md`](../../../../shared/workflow-directory.md)）。如需对用户公开支持范围，可在仓库 `docs/` 中另写一份精简版。
+> 存放位置：`<repo>/.workflow/<project>-risk-contract.md`。`.workflow/` 被 `.git/info/exclude` 忽略，修改契约不会改变仓库指纹（约定见 `~/agent-workflow/shared/workflow-directory.md`）。如需对用户公开支持范围，可在仓库 `docs/` 中另写一份精简版。
 >
 > 起草要求：Agent 起草本文件时，将 `<project>-blueprint.md` 中的“明确不做清单”纳入第 3 节；每个需要维护者决定的条目都必须写明推荐选项、理由与不选该项的代价，维护者只需确认或否决。只有依赖维护者个人事实的条目（如日常终端尺寸）才向维护者提问，并给出获取方法。
 

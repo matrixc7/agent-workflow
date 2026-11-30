@@ -2,18 +2,18 @@
 
 > 本手册按真实的工程研发节奏拆解四方比例防御流程：先通过多轮只读取证与讨论收敛方案，定稿后再建仓落盘基线、压缩上下文并进入编码与独立评审。示例项目为虚构的 `memo-vault`：一个 Linux 命令行工具，把某桌面笔记软件的本地 SQLite 库做成加密快照，支持 `snapshot` / `list` / `restore` / `stats`，密钥存系统钥匙串。
 >
-> 约定：业务仓库敲定为 `~/memo-vault`；所有过程文档均冠以 `memo-vault-` 前缀存放在被 `.git/info/exclude` 忽略的 `~/memo-vault/.workflow/` 下，目录与交接约定见 [`workflow-directory.md`](../shared/workflow-directory.md)。
+> 约定：业务仓库敲定为 `~/memo-vault`；所有过程文档均冠以 `memo-vault-` 前缀存放在被 `.git/info/exclude` 忽略的 `~/memo-vault/.workflow/` 下，目录、存量工程移植与交接约定见 [`workflow-directory.md`](../shared/workflow-directory.md)。
 
 ---
 
 ## 第一部分：机器一次性准备
 
-确认本仓库位于 `~/agent-workflow`，并按 [`integration.md`](./integration.md) 将纯技能目录软链到对应宿主工具（无需修改全局常驻说明文件，日常闲聊和其他项目保持零额外上下文）：
+确认本仓库位于 `~/agent-workflow`，并按 [`integration.md`](./integration.md) 将纯技能目录复制到你使用的宿主工具（无需修改全局常驻说明文件，日常闲聊和其他项目保持零额外上下文）：
 
 ```bash
 mkdir -p ~/.gemini/config/skills
-ln -sfn ~/agent-workflow/builder/skills/* ~/.gemini/config/skills/
-ln -sfn ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
+cp -r ~/agent-workflow/builder/skills/* ~/.gemini/config/skills/
+cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 ```
 
 你需要三类会话（模型选型见 [`model-selection.md`](./model-selection.md)）：
@@ -45,10 +45,10 @@ ln -sfn ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 - **在哪里**：`memo-vault · 编写`
 - **发送**：
   ```text
-  现在的方案靠谱多了。请按 builder-defense 流程 A1 初始化 ~/memo-vault 仓库的 .workflow/ 与本地忽略的 AGENTS.md 软链，把我们讨论确认的设计决策、明确不做清单与本机实测底层事实完整沉淀到 ~/memo-vault/.workflow/memo-vault-blueprint.md，并输出压缩上下文后的恢复指令与裁决会话开局指令。
+  现在的方案靠谱多了。请按 builder-defense 流程 A1 初始化 ~/memo-vault 仓库的 .workflow/ 与本地忽略的工作区 AGENTS.md 守则，把我们讨论确认的设计决策、明确不做清单与本机实测底层事实完整沉淀到 ~/memo-vault/.workflow/memo-vault-blueprint.md，并输出压缩上下文后的恢复指令与裁决会话开局指令。
   ```
 - **完成标志**：
-  - `~/memo-vault/.workflow/` 与 `~/memo-vault/AGENTS.md` 软链已建好，且 `git status` 完全干净；
+  - `~/memo-vault/.workflow/` 与复制过去的 `~/memo-vault/AGENTS.md` 已建好，且 `git status` 完全干净（由 `.git/info/exclude` 本地忽略；若向已有自有 `AGENTS.md` 的存量项目移植，Agent 会按 [`workflow-directory.md`](../shared/workflow-directory.md) 第 3.1 节采用 `.agents/rules/agent-workflow.md` 或追加章节并存）；
   - `~/memo-vault/.workflow/memo-vault-blueprint.md` 定稿落盘（含核心决策与明确不做清单、已实测底层事实、模块与配置规范、分阶段验证步骤）；
   - 回复末尾自动给出两段代码块：**① 本编写会话 `/compact` 后的恢复指令**；**② 新建裁决会话的开局指令**。
 - **你在编写窗口顺手清理探索上下文**：在编写会话执行 `/compact`（或新开窗口设工作区为 `~/memo-vault`），备好等待风险契约定稿。
@@ -145,8 +145,8 @@ ln -sfn ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 ```text
 ~/memo-vault/
 ├── src/ … README.md docs/                           业务代码与公开文档（进入 Git 提交）
-├── AGENTS.md                                        本地软链 -> ~/agent-workflow/shared/AGENTS.md（被 .git/info/exclude 忽略）
-└── .workflow/                                       过程文档（全部带项目名前缀，被 .git/info/exclude 忽略）
+├── AGENTS.md                                        工作区守则副本（复制自 ~/agent-workflow/shared/AGENTS.md，由 .git/info/exclude 忽略）
+└── .workflow/                                       过程文档（全部带项目名前缀，由 .git/info/exclude 忽略）
     ├── memo-vault-blueprint.md                      架构设计与实测取证基线（编写整理，你确认）
     ├── memo-vault-risk-contract.md                  风险契约（裁决维护，你确认）
     ├── memo-vault-builder-handoff.md                编写端动态交接与 /compact 恢复台账

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lint-repo.sh — 本仓库自身静态质检：Shell 语法与可执行位、无残留 plugin.json、SKILL.md frontmatter、Markdown 相对链接、中文全角感叹号、个人路径与邮箱脱敏。
+# lint-repo.sh — 本仓库自身静态质检：Shell 语法与可执行位、无残留 plugin.json、SKILL.md frontmatter 与复制便携性、~/agent-workflow 路径存在性、Markdown 相对链接、中文全角感叹号、个人路径与邮箱脱敏。
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -19,7 +19,7 @@ while IFS= read -r shfile; do
   fi
 done < <(find . -name '*.sh' -not -path './.git/*' | sort)
 
-# 2. 无残留 plugin.json、SKILL.md frontmatter、Markdown 相对链接、全角感叹号与隐私扫描
+# 2. 无残留 plugin.json、SKILL.md 校验、链接与路径校验、全角感叹号与隐私扫描
 python3 - "$REPO" <<'PY' || fail=1
 import glob
 import os
@@ -35,12 +35,15 @@ for pjson in sorted(glob.glob(os.path.join(repo, "**", "plugin.json"), recursive
         errors.append(f"FAIL [plugin]: unexpected plugin.json at {os.path.relpath(pjson, repo)}")
 
 # 2b. 全部 SKILL.md frontmatter 校验（name 须与父目录一致，description 非空）
+skill_dirs = []
 skill_mds = sorted(glob.glob(os.path.join(repo, "*", "skills", "*", "SKILL.md")))
 if len(skill_mds) < 4:
     errors.append(f"FAIL [skill]: expected at least 4 SKILL.md files, found {len(skill_mds)}")
 for skill_md in skill_mds:
     rel = os.path.relpath(skill_md, repo)
-    parent = os.path.basename(os.path.dirname(skill_md))
+    sdir = os.path.dirname(skill_md)
+    skill_dirs.append(os.path.normpath(sdir))
+    parent = os.path.basename(sdir)
     text = open(skill_md, encoding="utf-8").read()
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not m:
@@ -82,17 +85,19 @@ HOME_RE = re.compile(r"/(?:home|Users)/([A-Za-z0-9._-]+)/")
 ALLOWED_USERS = {"<user>", "<you>", "user", "ubuntu", "alice", "bob"}
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 ALLOWED_DOMAINS = {"example.com", "example.org", "example.net"}
+# Match literal ~/agent-workflow/<subpath> or /home/<placeholder>/agent-workflow/<subpath>
+WF_PATH_RE = re.compile(r"(?:~|/(?:home|Users)/<[^>]+>)/agent-workflow/([A-Za-z0-9._/-]+)")
 
 for root, dirs, files in os.walk(repo):
     dirs[:] = [d for d in dirs if d != ".git"]
     for fname in sorted(files):
-        fpath = os.path.join(root, fname)
+        fpath = os.path.normpath(os.path.join(root, fname))
         rel = os.path.relpath(fpath, repo)
         if not fname.endswith((".md", ".sh", ".json")):
             continue
         text = open(fpath, encoding="utf-8", errors="surrogateescape").read()
 
-        # Privacy check across all text files
+        # Privacy & ~/agent-workflow/<subpath> existence check across text files
         for lineno, line in enumerate(text.splitlines(), 1):
             for m in HOME_RE.finditer(line):
                 uname = m.group(1)
@@ -102,6 +107,13 @@ for root, dirs, files in os.walk(repo):
                 dom = m.group(1).lower()
                 if dom not in ALLOWED_DOMAINS:
                     errors.append(f"FAIL [privacy]: non-placeholder email '@{dom}' in {rel}:{lineno}")
+            for m in WF_PATH_RE.finditer(line):
+                sub = m.group(1).rstrip(".,;:)")
+                if not sub or sub.startswith("packs/"):
+                    continue
+                target_in_repo = os.path.normpath(os.path.join(repo, sub))
+                if not os.path.exists(target_in_repo):
+                    errors.append(f"FAIL [wf-path]: non-existent '~/agent-workflow/{sub}' in {rel}:{lineno}")
 
         if fname.endswith(".md"):
             if "\uff01" in text:
@@ -110,6 +122,10 @@ for root, dirs, files in os.walk(repo):
                         errors.append(f"FAIL [style]: fullwidth exclamation U+FF01 in {rel}:{lineno}")
             prose = strip_code(text)
             base_dir = os.path.dirname(fpath)
+            enclosing_skill = next(
+                (sd for sd in skill_dirs if fpath == sd or fpath.startswith(sd + os.sep)),
+                None,
+            )
             for m in LINK_RE.finditer(prose):
                 target = m.group(1).strip("<>")
                 if target.startswith(SKIP_SCHEMES) or target.startswith("<"):
@@ -120,6 +136,10 @@ for root, dirs, files in os.walk(repo):
                 resolved = os.path.normpath(os.path.join(base_dir, path_part))
                 if not os.path.exists(resolved):
                     errors.append(f"FAIL [link]: broken relative link in {rel} -> {target}")
+                elif enclosing_skill and not (resolved == enclosing_skill or resolved.startswith(enclosing_skill + os.sep)):
+                    errors.append(
+                        f"FAIL [portable]: skill file {rel} has relative link '{target}' escaping skill directory (breaks cp -r)"
+                    )
 
 for err in errors:
     print(err)

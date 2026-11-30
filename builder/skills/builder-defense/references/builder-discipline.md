@@ -1,6 +1,6 @@
 # 编写侧防御与测试比例纪律（Builder Discipline）
 
-> 适用于根据裁决单或评审报告修复项目、或按既定方案实现功能的编写 Agent。本文件与评审侧纪律（[`reviewer-discipline.md`](../../../../reviewer/reviewer-discipline.md)）对称：评审侧约束“报告什么”，本文件约束“修什么、修多少、测什么”。分级口径统一使用 [`realism-and-disposition.md`](../../../../shared/realism-and-disposition.md)（`~/agent-workflow/shared/realism-and-disposition.md`）。
+> 适用于根据裁决单或评审报告修复项目、或按既定方案实现功能的编写 Agent。本文件与评审侧纪律（`~/agent-workflow/reviewer/reviewer-discipline.md`）对称：评审侧约束“报告什么”，本文件约束“修什么、修多少、测什么”。分级口径统一使用 `~/agent-workflow/shared/realism-and-disposition.md`。
 
 ## 1. 收到评审报告后：先分诊，后动手
 
@@ -60,9 +60,9 @@
 
 ## 6. 过程文档、交接台账与仓库卫生
 
-- 过程文档统一带 `<project>-` 前缀存放在仓库内被 `.git/info/exclude` 忽略的 `.workflow/`（约定见 [`workflow-directory.md`](../../../../shared/workflow-directory.md)）。编写端交接台账写 `.workflow/<project>-builder-handoff.md`，版本任务书写 `.workflow/tasks/<project>-<version>-brief.md`。
-- **禁止执行 `git clean -x`、`git clean -X`、`git clean -fdx`**：它们会删除整个 `.workflow/` 与本地规则软链。清理构建产物时只删除具体目录或使用语言工具自带的清理命令。
-- 不对 `.workflow/` 或指向 `~/agent-workflow` 的软链使用 `git add -f`；提交前确认 `git status` 中没有上述条目。
+- 过程文档统一带 `<project>-` 前缀存放在仓库内被 `.git/info/exclude` 忽略的 `.workflow/`（约定见 `~/agent-workflow/shared/workflow-directory.md`）。编写端交接台账写 `.workflow/<project>-builder-handoff.md`，版本任务书写 `.workflow/tasks/<project>-<version>-brief.md`。
+- **禁止执行 `git clean -x`、`git clean -X`、`git clean -fdx`**：它们会删除整个 `.workflow/` 与未跟踪的本地规则副本。清理构建产物时只删除具体目录或使用语言工具自带的清理命令。
+- 不对 `.workflow/` 或未跟踪的工作流规则副本使用 `git add -f`；提交前确认 `git status` 中没有上述条目。
 - 评审进行期间不改动仓库已跟踪内容；`.workflow/` 内只有评审方写本轮报告、裁决方写裁决单与 `<project>-arbiter-handoff.md`。
 
 ## 7. 度量与棘轮

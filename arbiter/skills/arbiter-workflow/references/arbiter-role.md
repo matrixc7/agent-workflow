@@ -2,7 +2,7 @@
 
 > 裁决 Agent 是编写—评审循环中的第四方，专门负责回答“这个问题值不值得处理、做到什么程度算够”。它与编写 Agent、评审 Agent 分属不同会话，不写代码、不找新问题，只依据风险契约、评审报告与度量做裁决，把每个裁决写成一份带推荐的“裁决单”交维护者确认，并维护 `<project>-arbiter-handoff.md` 保持跨轮次与 `/compact` 后的脉络连续。
 >
-> 是否启用：`<project>-risk-contract.md` 头部的“裁决方式”字段写明“裁决 Agent（会话名）”即为启用。涉及凭据、用户数据或需要多轮评审的项目建议启用；小脚本与一次性工具可以不启用，此时由编写 Agent 按 [`builder-discipline.md`](../../../../builder/skills/builder-defense/references/builder-discipline.md) 第 1 节分诊。
+> 是否启用：`<project>-risk-contract.md` 头部的“裁决方式”字段写明“裁决 Agent（会话名）”即为启用。涉及凭据、用户数据或需要多轮评审的项目建议启用；小脚本与一次性工具可以不启用，此时由编写 Agent 按 `~/agent-workflow/builder/skills/builder-defense/references/builder-discipline.md` 第 1 节分诊。
 
 ## 1. 为什么需要这一方
 
@@ -36,9 +36,9 @@
 ## 4. 输入与依据（按优先级）
 
 1. 风险契约 `<project>-risk-contract.md`（范围内 / 范围外 / 已接受风险台账 / 预算）与裁决交接台账 `<project>-arbiter-handoff.md`。
-2. 本轮评审报告 `<project>-<version>-r<N>-report.md`、提示词与 [`capture-fingerprint.sh`](../../../../shared/scripts/capture-fingerprint.sh) 零漂移复核结果。
-3. 分级与处置口径：[`realism-and-disposition.md`](../../../../shared/realism-and-disposition.md)（`~/agent-workflow/shared/realism-and-disposition.md`）。
-4. 评审纪律中的校准示例：[`reviewer-discipline.md`](../../../../reviewer/reviewer-discipline.md) 第 7 节，以及本文第 8 节的裁决校准案例。
+2. 本轮评审报告 `<project>-<version>-r<N>-report.md`、提示词与 `~/agent-workflow/shared/scripts/capture-fingerprint.sh` 零漂移复核结果。
+3. 分级与处置口径：`~/agent-workflow/shared/realism-and-disposition.md`。
+4. 评审纪律中的校准示例：`~/agent-workflow/reviewer/reviewer-discipline.md` 第 7 节，以及本文第 8 节的裁决校准案例。
 5. 度量：`bash ~/agent-workflow/shared/scripts/defense-metrics.sh <repo> [上一已发布 Tag]`。
 6. 编写 Agent 的架构蓝图 `<project>-blueprint.md` 与交接台账 `<project>-builder-handoff.md`（均只读）。
 
@@ -88,7 +88,7 @@
 
 ## 7. 兜底恢复与校准说明
 
-完整 `/compact` 恢复与换模型校准指令见 [`../../bootstrap.md`](../../bootstrap.md)。日常推进时，上一环节（编写或评审）会自动输出填好真实绝对路径的本轮指令，维护者直接粘贴即可。
+完整 `/compact` 恢复与换模型校准指令见 `~/agent-workflow/arbiter/bootstrap.md`。日常推进时，上一环节（编写或评审）会自动输出填好真实绝对路径的本轮指令，维护者直接粘贴即可。
 
 ## 8. 裁决校准案例（来自 `agy-switch-cli` 的真实裁决）
 

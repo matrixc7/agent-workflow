@@ -12,7 +12,7 @@ description: >-
 
 # 评审交接（Review Handoff · 编写 Agent 专用）
 
-本技能仅由**编写 Agent** 调用，负责“把一份可独立复现的评审包打包交给评审方”这一套机械操作。它不决定“查到什么程度”“问题值不值得修”，这些由裁决端的 [`arbiter-workflow`](../../../arbiter/skills/arbiter-workflow/SKILL.md) 决定；评审 Agent 本身也不安装本技能，只按单行交接指令读取 [`reviewer-discipline.md`](../../../reviewer/reviewer-discipline.md)。
+本技能仅由**编写 Agent** 调用，负责“把一份可独立复现的评审包打包交给评审方”这一套机械操作。它不决定“查到什么程度”“问题值不值得修”，这些由裁决端的 `arbiter-workflow`（`~/agent-workflow/arbiter/skills/arbiter-workflow/SKILL.md`）决定；评审 Agent 本身也不安装本技能，只按单行交接指令读取 `~/agent-workflow/reviewer/reviewer-discipline.md`。
 
 | 角色与技能 | 职责边界 |
 | --- | --- |
@@ -23,12 +23,12 @@ description: >-
 
 ## 文件与目录约定
 
-- **过程文档目录**：受审仓库内的 `.workflow/`，连同工作区本地规则软链一起由 `.git/info/exclude` 忽略，不影响 `git status` / `git diff` 指纹。命名与交接约定见 [`workflow-directory.md`](../../../shared/workflow-directory.md)（`~/agent-workflow/shared/workflow-directory.md`）。
+- **过程文档目录**：受审仓库内的 `.workflow/`，连同未跟踪的工作区本地规则文件一起由 `.git/info/exclude` 忽略，不影响 `git status` / `git diff` 指纹。命名与交接约定见 `~/agent-workflow/shared/workflow-directory.md`。
 - **本技能读写的轮次文件位置（统一带 `<project>-` 前缀）**：
   - 提示词：`<repo>/.workflow/rounds/<project>-<version>-r<N>-prompt.md`（本技能写入）
   - 报告：`<repo>/.workflow/rounds/<project>-<version>-r<N>-report.md`（评审方写入）
   - 裁决单：`<repo>/.workflow/rounds/<project>-<version>-r<N>-decision.md`（裁决方写入，本技能只读引用第 5 节验收项）
-- **评审纪律权威版**：位于 `~/agent-workflow/reviewer/reviewer-discipline.md`（[`reviewer-discipline.md`](../../../reviewer/reviewer-discipline.md)）。编写 Agent 无需改动它，只需在阶段四交接指令中填入其展开后的真实绝对路径。
+- **评审纪律权威版**：位于 `~/agent-workflow/reviewer/reviewer-discipline.md`。编写 Agent 无需改动它，只需在阶段四交接指令中填入其展开后的真实绝对路径。
 
 ## 核心不变量
 
@@ -63,16 +63,16 @@ description: >-
 
 ## 阶段二：采集冻结指纹与度量
 
-1. 运行共享指纹脚本 [`capture-fingerprint.sh`](../../../shared/scripts/capture-fingerprint.sh)：
+1. 运行共享指纹脚本 `~/agent-workflow/shared/scripts/capture-fingerprint.sh`：
 
 ```bash
 bash ~/agent-workflow/shared/scripts/capture-fingerprint.sh <abs-repo-path> [extra_invariant_file ...]
 ```
 
    - 全程 `GIT_OPTIONAL_LOCKS=0`，不写仓库。
-   - 输出宿主机 `nproc` 与 `/tmp` 容量、构建目录检查、`.workflow/` 与本地规则软链忽略校验、工作区摘要、可直接嵌入提示词的冻结指纹 bash 块。
-   - 若 `.workflow/` 或本地规则软链未被 Git 忽略，脚本报错退出；按 [`workflow-directory.md`](../../../shared/workflow-directory.md) 第 3.1 节补齐 `info/exclude` 后重跑。
-2. 运行共享度量脚本 [`defense-metrics.sh`](../../../shared/scripts/defense-metrics.sh) 并原样写入提示词：
+   - 输出宿主机 `nproc` 与 `/tmp` 容量、构建目录检查、`.workflow/` 与本地工作流规则副本忽略校验、工作区摘要、可直接嵌入提示词的冻结指纹 bash 块。
+   - 若 `.workflow/` 或未跟踪的本地规则副本未被 Git 忽略，脚本报错退出；按 `~/agent-workflow/shared/workflow-directory.md` 第 3.1 节补齐 `info/exclude` 后重跑。
+2. 运行共享度量脚本 `~/agent-workflow/shared/scripts/defense-metrics.sh` 并原样写入提示词：
 
 ```bash
 bash ~/agent-workflow/shared/scripts/defense-metrics.sh <abs-repo-path> [上一已发布 Tag]
@@ -104,7 +104,7 @@ bash ~/agent-workflow/shared/scripts/defense-metrics.sh <abs-repo-path> [上一�
 
 ### 落盘前机械质检并同步交接台账
 
-- 运行 [`lint-handoff.sh`](../../../shared/scripts/lint-handoff.sh)，退出码必须为 `0`；逐条处理 `WARN`：
+- 运行 `~/agent-workflow/shared/scripts/lint-handoff.sh`，退出码必须为 `0`；逐条处理 `WARN`：
   ```bash
   bash ~/agent-workflow/shared/scripts/lint-handoff.sh <abs-prompt-path> <archetype>
   ```
@@ -126,17 +126,17 @@ bash ~/agent-workflow/shared/scripts/defense-metrics.sh <abs-repo-path> [上一�
 
 ## 阶段五：未启用裁决会话时的回退接收流程
 
-启用裁决会话的项目，评审报告直接交裁决会话处理（见 [`arbiter-workflow`](../../../arbiter/skills/arbiter-workflow/SKILL.md) 流程 B），不走本阶段。仅当项目风险契约写明未启用裁决会话、维护者将报告直接交回本编写会话时：
+启用裁决会话的项目，评审报告直接交裁决会话处理（见 `~/agent-workflow/arbiter/skills/arbiter-workflow/SKILL.md` 流程 B），不走本阶段。仅当项目风险契约写明未启用裁决会话、维护者将报告直接交回本编写会话时：
 
 1. 先运行 `bash ~/agent-workflow/shared/scripts/capture-fingerprint.sh <abs-repo-path>` 确认评审期间仓库零漂移。
-2. 完整读取报告，按 [`builder-discipline.md`](../builder-defense/references/builder-discipline.md) 第 1 节输出分诊表（附推荐、理由与不选代价）等待维护者确认。
-3. 确认后按最低修复阶梯修复并进入下一轮，或冻结进入 [`github-release-prep`](../github-release-prep/SKILL.md)。
+2. 完整读取报告，按 `~/agent-workflow/builder/skills/builder-defense/references/builder-discipline.md` 第 1 节输出分诊表（附推荐、理由与不选代价）等待维护者确认。
+3. 确认后按最低修复阶梯修复并进入下一轮，或冻结进入 `github-release-prep` 技能。
 
-## 文件索引
+## 关联文件索引
 
-| 文件 | 用途 |
+| 路径 | 用途 |
 | --- | --- |
-| [`prompt-templates.md`](./references/prompt-templates.md) | 五类原型模板、沙盒配方、按技术栈裁剪的门禁清单 |
-| [`capture-fingerprint.sh`](../../../shared/scripts/capture-fingerprint.sh) | 共享只读冻结指纹采集与 `.workflow/` 及本地规则软链忽略检查 |
-| [`lint-handoff.sh`](../../../shared/scripts/lint-handoff.sh) | 共享交接文档防加码与脱敏质检（支持契约、裁决单与提示词） |
-| [`reviewer-discipline.md`](../../../reviewer/reviewer-discipline.md) | 外部评审 Agent 读取的评审执行纪律权威版 |
+| [`prompt-templates.md`](./references/prompt-templates.md) | 本技能内部模板：五类原型模板、沙盒配方、按技术栈裁剪的门禁清单 |
+| `~/agent-workflow/shared/scripts/capture-fingerprint.sh` | 共享只读冻结指纹采集与 `.workflow/` 及本地规则副本忽略检查 |
+| `~/agent-workflow/shared/scripts/lint-handoff.sh` | 共享交接文档防加码与脱敏质检（支持契约、裁决单与提示词） |
+| `~/agent-workflow/reviewer/reviewer-discipline.md` | 外部评审 Agent 读取的评审执行纪律权威版 |

@@ -1,6 +1,6 @@
 # agent-workflow 工作区常驻守则（角色自适应路由与比例防御）
 
-> 本文件位于 `~/agent-workflow/shared/AGENTS.md`，仅通过本地软链挂载在启用本工作流的业务仓库根目录（如 `<repo>/AGENTS.md` 或 `<repo>/CLAUDE.md`，并写入 `.git/info/exclude` 本地忽略），不污染宿主机全局日常对话。
+> 本文件位于 `~/agent-workflow/shared/AGENTS.md`，仅在启用本工作流的业务仓库中按需放置（复制为 `<repo>/AGENTS.md` 或 `<repo>/CLAUDE.md` 并写入 `.git/info/exclude` 本地忽略，或追加进项目自有 `AGENTS.md`），不污染宿主机全局日常对话。
 
 ## 1. 会话角色识别与通用底线（全角色生效）
 
@@ -9,7 +9,7 @@
   - **裁决 Agent**：当用户消息指定本会话为**裁决 Agent**（加载 `arbiter-workflow` 技能、读取 `arbiter-role.md` 或 `<project>-arbiter-handoff.md`，或要求起草 `<project>-risk-contract.md`、分诊报告写 `*-decision.md`、执行流程 C 测量规划或流程 D 版本复盘）时，本会话锁定为**裁决 Agent**，下方第 2 节代码修改条款豁免不适用，严格执行 `~/agent-workflow/arbiter/skills/arbiter-workflow/SKILL.md`（业务源码绝对只读）。
   - **编写 Agent**：其余执行技术调研、方案推敲、代码实现、缺陷修复、组装评审提示词与准备发布物料的会话作为**编写 Agent** 运行，同时遵守第 1 节与第 2 节。
 - **推荐优先**：凡需维护者决定的事项（架构方案分歧、契约待定项、分诊改判、处理路径、预算数值），必须附**推荐选项、理由与不选该项的代价**；仅当推荐依赖只有维护者知道的个人事实时才提问，并说明获取方法。
-- **过程目录命名与防误删保护**：所有过程文档均带 `<project>-` 前缀存放在被 `.git/info/exclude` 忽略的 `.workflow/` 下（约定见 `~/agent-workflow/shared/workflow-directory.md`）。**严禁执行 `git clean -x`、`git clean -X`、`git clean -fdx`**（会删除 `.workflow/` 与本地规则软链），严禁对 `.workflow/` 或指向 `~/agent-workflow` 的软链使用 `git add -f`。
+- **过程目录命名与防误删保护**：所有过程文档均带 `<project>-` 前缀存放在被 `.git/info/exclude` 忽略的 `.workflow/` 下（约定见 `~/agent-workflow/shared/workflow-directory.md`）。**严禁执行 `git clean -x`、`git clean -X`、`git clean -fdx`**（会删除被忽略的 `.workflow/` 与未跟踪规则副本），严禁对 `.workflow/` 或未跟踪的工作流规则副本使用 `git add -f`。
 - **上下文检查点与双端交接（支持随时 `/compact` 或换新窗口）**：
   - 编写会话维护 `.workflow/<project>-builder-handoff.md`（立项探索期维护 `.workflow/<project>-blueprint.md`），裁决会话独立维护 `.workflow/<project>-arbiter-handoff.md`，双方互不覆盖。
   - 在每个关键里程碑完成时自动刷新本角色的交接文档；此外，**无论处于讨论半途、实现半途还是分诊半途，只要维护者因上下文限制要求总结或更新交接文档**，当前 Agent 须立即将本轮已实测核验的技术事实、已拍板取舍、明确排除的死胡同、当前文件状态与紧接下一步无损写入对应交接文档，并在回复末尾输出一段**填好真实绝对路径的上下文恢复指令块**，供维护者执行 `/compact` 或新开对话后一键粘贴无缝续接。

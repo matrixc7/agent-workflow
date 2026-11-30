@@ -1,16 +1,16 @@
 # 评审提示词模板、沙盒配方与门禁清单
 
-编写 `<project>-<version>-r<N>-prompt.md` 时按需选用以下模板与配方。落盘前必须将所有尖括号占位符替换为受审仓库与 [`capture-fingerprint.sh`](../../../../shared/scripts/capture-fingerprint.sh) 的真实只读输出，严禁保留占位符或虚构数据；正文保持平稳客观陈述语气，不使用中文全角感叹号（`U+FF01`）。
+编写 `<project>-<version>-r<N>-prompt.md` 时按需选用以下模板与配方。落盘前必须将所有尖括号占位符替换为受审仓库与 `~/agent-workflow/shared/scripts/capture-fingerprint.sh` 的真实只读输出，严禁保留占位符或虚构数据；正文保持平稳客观陈述语气，不使用中文全角感叹号（`U+FF01`）。
 
 > **通用硬约束（所有原型）**
 > - 候选范围之后必须有“风险契约与已接受风险”小节：写明 `<project>-risk-contract.md` 绝对路径，并声明“契约‘范围外’与‘已接受风险台账’中的场景只记观察，不得作为 HOLD 依据，不要求修复或补测试”。
-> - 交付报告一节必须写明结论规则：“仅 M/R 类 P0/P1 与机械门禁失败可导致 HOLD；P2 不阻断放行；X/D 不阻断放行。”现实性分级（M/R/X/D）定义见 [`realism-and-disposition.md`](../../../../shared/realism-and-disposition.md)（`~/agent-workflow/shared/realism-and-disposition.md`）。
+> - 交付报告一节必须写明结论规则：“仅 M/R 类 P0/P1 与机械门禁失败可导致 HOLD；P2 不阻断放行；X/D 不阻断放行。”现实性分级（M/R/X/D）定义见 `~/agent-workflow/shared/realism-and-disposition.md`。
 > - 修复说明与核验项禁止全称承诺措辞（`全部分支`、`全程`、`全生命周期`、`无盲区`、`任意时刻`、`无论……均`、`绝不`、`100%`）；每个销账项只要求“原始触发场景复现 + 一条正常对照”。
 > - 复签原型写明：未改动代码上的新发现仅在属于 M/R 类 P0/P1 时报告。
 > - 文件位置：提示词与报告统一带项目名前缀（`<project>-<version>-r<N>-{prompt,report,decision}.md`），位于受审仓库内被 Git 忽略的 `.workflow/rounds/`。只读红线必须写明“仓库内唯一允许写入的位置是本轮报告文件；无法写入时改存 `/tmp/<project>-<version>-r<N>-report.md` 并回报路径”。
 > - 启用裁决 Agent 的项目：原型、门禁档位与销账验收项以已确认裁决单第 5 节为准，原样写入；交付报告小节末尾必须写明本轮对应的 `<abs-decision-path>`（`<repo>/.workflow/rounds/<project>-<version>-r<N>-decision.md`），要求评审方收工回复时附带转交裁决会话的下一棒指令块。
 > - 交接指令中的 `<abs-discipline-path>` 固定展开为真实路径 `/home/<user>/agent-workflow/reviewer/reviewer-discipline.md`。
-> - 交接前必须通过 [`lint-handoff.sh`](../../../../shared/scripts/lint-handoff.sh)。
+> - 交接前必须通过 `~/agent-workflow/shared/scripts/lint-handoff.sh`。
 
 ---
 

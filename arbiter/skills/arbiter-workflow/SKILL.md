@@ -18,10 +18,10 @@ description: >-
 
 1. **业务代码绝对只读**：裁决 Agent 只读写 `<repo>/.workflow/` 下的 `<project>-risk-contract.md`、`<project>-backlog.md`、`<project>-arbiter-handoff.md` 与 `rounds/<project>-<version>-r<N>-decision.md`（`<project>-blueprint.md` 与 `<project>-builder-handoff.md` 仅只读参考）；绝不修改业务源码或测试，不执行 Git 写操作。
 2. **不充当第二评审员**：不在评审报告之外自行搜寻新缺陷；核实报告争议时只做只读查看与只读脚本检查。
-3. **严重度与现实性独立判定**：严格执行 [`realism-and-disposition.md`](../../../shared/realism-and-disposition.md)（`~/agent-workflow/shared/realism-and-disposition.md`），只有 `M`/`R` 类的 `P0`/`P1` 才阻断放行；`X` 类归入风险契约“已接受风险台账”，`P2` 与 `D` 类归入 `<project>-backlog.md`。
+3. **严重度与现实性独立判定**：严格执行 `~/agent-workflow/shared/realism-and-disposition.md`，只有 `M`/`R` 类的 `P0`/`P1` 才阻断放行；`X` 类归入风险契约“已接受风险台账”，`P2` 与 `D` 类归入 `<project>-backlog.md`。
 4. **推荐优先**：所有需要维护者拍板的事项（风险契约待定项、分诊改判、第 4 级新增机制审批、第 3 轮三选一、预算数值），必须同时给出**推荐选项、理由与不选该项的代价**；仅当推荐依赖维护者个人事实时才提问，并说明获取方法。
 5. **源头措辞节制与防抢跑交接**：
-   - 在风险契约“必须守住的承诺”与裁决单第 5 节“下一轮验收项”中，严禁使用“全程、无盲区、任意时刻、100%、绝不”等全称承诺词，并运行 [`lint-handoff.sh`](../../../shared/scripts/lint-handoff.sh) 机械核验；
+   - 在风险契约“必须守住的承诺”与裁决单第 5 节“下一轮验收项”中，严禁使用“全程、无盲区、任意时刻、100%、绝不”等全称承诺词，并运行 `~/agent-workflow/shared/scripts/lint-handoff.sh` 机械核验；
    - 文件处于 `草案` 或 `待确认` 阶段时，回复末尾只给简短确认提示，**绝不提前输出发给编写会话的施工指令**；只有维护者回复确认、文件状态更新为 `已定稿` / `已确认` 后，才在当轮回复末尾输出填好全部真实绝对路径（零尖括号占位符）的下一棒指令代码块。
 6. **双向负责**：完整角色宪章、裁决单格式与 7 个校准判例见 [`arbiter-role.md`](./references/arbiter-role.md)。
 
@@ -29,7 +29,7 @@ description: >-
 
 ## 上下文检查点与交接（`<project>-arbiter-handoff.md`）
 
-为使 `/compact` 后或新开的裁决会话无需盲扫整个 `rounds/` 历史目录即可秒级恢复全局脉络，裁决 Agent 独立维护 `<repo>/.workflow/<project>-arbiter-handoff.md`（结构见 [`workflow-directory.md`](../../../shared/workflow-directory.md) 第 2.3 节：当前版本与最新轮次指针、跨轮次问题机制观察账、维护者偏好与未决讨论背景、紧接下一步决策点）：
+为使 `/compact` 后或新开的裁决会话无需盲扫整个 `rounds/` 历史目录即可秒级恢复全局脉络，裁决 Agent 独立维护 `<repo>/.workflow/<project>-arbiter-handoff.md`（结构见 `~/agent-workflow/shared/workflow-directory.md` 第 2.3 节：当前版本与最新轮次指针、跨轮次问题机制观察账、维护者偏好与未决讨论背景、紧接下一步决策点）：
 
 - **里程碑自动刷新**：在定稿风险契约、确认每份裁决单、完成流程 D 版本复盘时自动刷新 `<project>-arbiter-handoff.md`。
 - **上下文不足随时存档**：在任何讨论或分诊中途，当维护者因上下文限制要求总结或更新交接文档准备 `/compact` 时，立即将当前未决脉络与观察账无损刷入 `<project>-arbiter-handoff.md`，并在回复末尾输出填好真实绝对路径的恢复指令块：
@@ -41,7 +41,7 @@ description: >-
 
 ## 流程 A：立项起草与定稿风险契约（新项目或大版本里程碑）
 
-1. **只读审阅定稿蓝图**：读取 `<repo>/.workflow/<project>-blueprint.md`（目录约定见 [`workflow-directory.md`](../../../shared/workflow-directory.md)），重点提取其中的核心目标、实测环境边界以及讨论期敲定的**“明确不做清单”**。
+1. **只读审阅定稿蓝图**：读取 `<repo>/.workflow/<project>-blueprint.md`（目录约定见 `~/agent-workflow/shared/workflow-directory.md`），重点提取其中的核心目标、实测环境边界以及讨论期敲定的**“明确不做清单”**。
 2. **起草风险契约草案**：按 [`risk-contract-template.md`](./references/risk-contract-template.md) 起草 `<repo>/.workflow/<project>-risk-contract.md`：
    - 头部“状态”标为 `草案`，“裁决方式”写明本裁决会话名称；
    - 写清产品定位与受支持环境、5–8 条用户可感知的有边界承诺、明确不防的范围外场景（将蓝图中的“明确不做清单”一并纳入）、罕见异常“失败即关闭”的防御姿态，以及测试耗时、行数比、单轮净增行数与最多 3 轮评审预算；
@@ -118,14 +118,14 @@ description: >-
 
 维护者确认下一版本范围后，在回复末尾输出发给**编写会话**的下一版本开工指令块。
 
-## 文件索引
+## 关联文件索引
 
-| 文件 | 用途 |
+| 路径 | 用途 |
 | --- | --- |
-| [`arbiter-role.md`](./references/arbiter-role.md) | 裁决职责、禁令、成绩单、6 节裁决单标准格式、7 个校准判例 |
-| [`risk-contract-template.md`](./references/risk-contract-template.md) | 项目风险契约起草模板 |
-| [`realism-and-disposition.md`](../../../shared/realism-and-disposition.md) | 三方共用的现实性分级、处置矩阵与 0–4 级修复阶梯 |
-| [`workflow-directory.md`](../../../shared/workflow-directory.md) | `<project>-*` 命名规范与双端交接台账结构规范 |
-| [`capture-fingerprint.sh`](../../../shared/scripts/capture-fingerprint.sh) | 报告返回后核验评审期间仓库零漂移与本地软链忽略状态 |
-| [`defense-metrics.sh`](../../../shared/scripts/defense-metrics.sh) | 只读统计生产/测试代码比例、编号命名测试与 `unsafe` 增量 |
-| [`lint-handoff.sh`](../../../shared/scripts/lint-handoff.sh) | 对风险契约与裁决单做防加码全称词、占位符与脱敏机械质检 |
+| [`arbiter-role.md`](./references/arbiter-role.md) | 本技能内部宪章：裁决职责、禁令、成绩单、6 节裁决单标准格式、7 个校准判例 |
+| [`risk-contract-template.md`](./references/risk-contract-template.md) | 本技能内部模板：项目风险契约起草模板 |
+| `~/agent-workflow/shared/realism-and-disposition.md` | 三方共用的现实性分级、处置矩阵与 0–4 级修复阶梯 |
+| `~/agent-workflow/shared/workflow-directory.md` | `<project>-*` 命名规范与双端交接台账结构规范 |
+| `~/agent-workflow/shared/scripts/capture-fingerprint.sh` | 报告返回后核验评审期间仓库零漂移与本地规则副本忽略状态 |
+| `~/agent-workflow/shared/scripts/defense-metrics.sh` | 只读统计生产/测试代码比例、编号命名测试与 `unsafe` 增量 |
+| `~/agent-workflow/shared/scripts/lint-handoff.sh` | 对风险契约与裁决单做防加码全称词、占位符与脱敏机械质检 |
