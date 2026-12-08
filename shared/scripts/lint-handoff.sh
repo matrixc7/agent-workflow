@@ -5,7 +5,7 @@
 #   - 按文件名或 subtype 自动识别文档种类：
 #     * contract : 文件名为 *risk-contract*.md，或 subtype=contract
 #     * decision : 文件名为 *-decision.md，或 subtype=decision
-#     * prompt   : 文件名为 *-prompt.md，或 subtype ∈ full-audit | incremental-review | round-signoff | targeted-signoff | simplification-review
+#     * prompt   : 文件名为 *-prompt.md，subtype ∈ rc-review | rc-signoff | simplify（若省略则按 *-rc1- / *-rc2..3- / *-simplify- 自动推断；向后兼容旧原型名）
 # 退出码：
 #   0 = 通过（可能含 WARN，须人工逐条核实每条 WARN 是否有契约依据）
 #   1 = 存在 FAIL，必须修改文档后重跑
@@ -29,6 +29,10 @@ sub = sys.argv[2].strip()
 base = os.path.basename(path)
 
 PROMPT_ARCHS = {
+    "rc-review": 24000,
+    "rc-signoff": 15000,
+    "simplify": 24000,
+    # Backward-compatible legacy aliases
     "targeted-signoff": 8000,
     "round-signoff": 15000,
     "incremental-review": 20000,
@@ -44,7 +48,14 @@ elif sub == "decision" or (base.endswith("-decision.md") and not sub):
     arch = "decision"
 else:
     kind = "prompt"
-    arch = sub if sub in PROMPT_ARCHS else "round-signoff"
+    if sub in PROMPT_ARCHS:
+        arch = sub
+    elif base.endswith("-simplify-prompt.md"):
+        arch = "simplify"
+    elif re.search(r"-rc1-prompt\.md$", base):
+        arch = "rc-review"
+    else:
+        arch = "rc-signoff"
 
 text = open(path, encoding="utf-8", errors="surrogateescape").read()
 lines = text.splitlines()
@@ -100,7 +111,21 @@ for lineno, line in enumerate(lines, 1):
         if dom not in ALLOWED_DOMAINS:
             say_fail(f"疑似非占位符邮箱 '@{dom}'（行 {lineno}），请替换为 alice@example.com 等。")
 
-PLACEHOLDER_RE = re.compile(r"<(?:SHA|40-char-sha|version|project|abs-repo-path|abs-prompt-path|abs-report-path|abs-discipline-path|abs-risk-contract-path|日期)>|\b(?:TODO|TBD)\b")
+PLACEHOLDER_RE = re.compile(
+    r"<(?:"
+    r"abs-[a-z0-9-]+|prior-[a-z0-9-]+|next-[a-z0-9-]+|rc-[a-z0-9-]+|round-[a-z0-9-]+"
+    r"|project|repo|repo_path|workspace-dir|version|ver|prev-ver|next-ver|tag|prev-tag"
+    r"|rc|rcN|round|version/rc|version/round|SHA|40-char-sha|40位完整Commit_SHA"
+    r"|nproc|tmp-info|date|日期|path|files|invariants|untracked-list|untracked-files"
+    r"|Finding-ID|ID|ID 列表|report-file-name|SPDX|domain-name|skill-name|subpath"
+    r"|decision-path|baseline-doc-paths|symbols/lines"
+    r"|真实[^>]{1,25}|展开后[^>]{1,25}|上一[^>]{1,20}|最早[^>]{1,20}|具体[^>]{1,25}"
+    r"|提示词[^>]{1,15}|仓库[^>]{1,15}|报告[^>]{1,15}|裁决单[^>]{1,15}|历史[^>]{1,15}|路径"
+    r"|轻量\s*/\s*完整|命令与预期|一句话[^>]{0,15}|原样粘贴[^>]{0,30}|逐条[^>]{0,20}|按[^>]{1,30}"
+    r")>"
+    r"|(?<![A-Za-z0-9_])<(?:N|N\+1|K|M|U|B|N\+M)>"
+    r"|\b(?:TODO|TBD)\b"
+)
 ph_hits = [f"{i}: {l.strip()[:80]}" for i, l in enumerate(lines, 1) if PLACEHOLDER_RE.search(l)]
 if ph_hits:
     say_fail("存在未替换模板占位符：\n    " + "\n    ".join(ph_hits[:10]))
@@ -150,9 +175,9 @@ elif kind == "decision":
         for req in ("现实性", "改动上限"):
             if req not in text:
                 say_fail(f"非 PASS 裁决单缺少“{req}”约束。")
-    if re.search(r"-r3-decision\.md$", base) and re.search(r"裁决结论：\s*`?HOLD`?", text):
+    if re.search(r"-(?:rc|r)3-decision\.md$", base) and re.search(r"裁决结论：\s*`?HOLD`?", text):
         if not (re.search(r"接受.*风险|已知(?:限制|问题)", text) and "回退" in text and "推迟" in text):
-            say_fail("第 3 轮（r3）裁决仍为 HOLD，必须按轮数上限给出“接受剩余风险 / 回退 / 推迟”三选一方案。")
+            say_fail("第 3 个候选轮次（rc3）裁决仍为 HOLD，必须按轮数上限给出“接受剩余风险 / 回退 / 推迟”三选一方案。")
 
     # 重点扫描第 5 节“下一轮评审”验收项（编写侧会原样照抄进下一轮 prompt）
     m_next = re.search(r"##\s*5\.\s*下一轮评审(.*?)(?:\n##\s|\Z)", text, re.S)
@@ -179,15 +204,15 @@ else:
         say_fail("缺少“P2 不阻断放行”的结论规则。")
     if not re.search(r"现实性|M/R/X|`M`.*`R`.*`X`", text):
         say_fail("缺少现实性分级（M/R/X）要求。")
-    if arch in ("round-signoff", "targeted-signoff"):
+    if arch in ("rc-signoff", "round-signoff", "targeted-signoff"):
         if not re.search(r"未改动(?:代码|文件)[^。\n]{0,40}(?:仅|只)[^。\n]{0,20}(?:P0|主线|M/R)", text):
             say_warn("复签提示词建议写明“未改动代码上的新发现仅在 M/R 类 P0/P1 时报告”。")
 
-    if "/.workflow/rounds/" in text:
+    if "/.workflow/rc/" in text or "/.workflow/rounds/" in text:
         if "唯一允许写入" not in text:
-            say_fail("报告位于仓库 .workflow/rounds/，但提示词未声明“仓库内唯一允许写入的位置是本轮报告文件”。")
+            say_fail("报告位于仓库 .workflow/rc/，但提示词未声明“仓库内唯一允许写入的位置是本轮报告文件”。")
     else:
-        say_warn("未检测到 .workflow/rounds/ 报告路径；若项目已采用 .workflow/ 布局，请把提示词与报告放到 .workflow/rounds/。")
+        say_warn("未检测到 .workflow/rc/ 报告路径；若项目已采用 .workflow/ 布局，请把提示词与报告放到 .workflow/rc/。")
 
     u_hits = [f"{ln}: {l.strip()[:90]}" for ln, l in prose_lines if UNIV_RE.search(l) and not EXEMPT_RE.search(l)]
     if u_hits:

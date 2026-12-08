@@ -9,7 +9,7 @@
 #   - JS/TS：*.test.*、*.spec.*、__tests__/ 计为测试。
 # 说明：
 #   - 全程只读：GIT_OPTIONAL_LOCKS=0；基线版本通过 `git archive` 解包到 /tmp 临时目录统计，结束即删除。
-#   - 跳过 .git、target、node_modules、vendor、dist、build、.venv、venv、__pycache__。
+#   - 跳过 .git、.workflow、target、node_modules、vendor、dist、build、.venv、venv、__pycache__。
 #   - 输出可直接粘贴进风险契约、交接记录与评审提示词。
 set -euo pipefail
 export GIT_OPTIONAL_LOCKS=0
@@ -23,7 +23,7 @@ measure() {
 import os, re, sys
 root = sys.argv[1]
 os.chdir(root)
-SKIP = {'.git', 'target', 'node_modules', 'vendor', 'dist', 'build', '.venv', 'venv', '__pycache__'}
+SKIP = {'.git', '.workflow', 'target', 'node_modules', 'vendor', 'dist', 'build', '.venv', 'venv', '__pycache__'}
 EXT = {'.rs': 'rust', '.py': 'python', '.go': 'go', '.js': 'js', '.jsx': 'js', '.ts': 'js', '.tsx': 'js', '.mjs': 'js', '.cjs': 'js'}
 
 def rust_inline_split(lines):
@@ -73,7 +73,7 @@ TEST_NAME = {
     'go': re.compile(r'^func\s+(Test[A-Za-z0-9_]*)\s*\(', re.M),
     'js': re.compile(r'\b(?:it|test)\s*\(\s*[\'"`]([^\'"`]+)'),
 }
-AUDIT = re.compile(r'(^|[_\s-])(p[012][_-]?\d+|r\d+[_-]\d+|a\d{2}|f\d[_-]\d+|g\d+|v1\d{2,3}|v\d+[._]\d+[._]\d+|round[_\s-]?\d|review[_\s-]r\d|signoff|audit)([_\s-]|$)', re.I)
+AUDIT = re.compile(r'(^|[_\s-])(p[012][_-]?\d+|rc\d+(?:[_-]\d+)?|rc[_-]\d+|r\d+[_-]\d+|a\d{2}|f\d[_-]\d+|g\d+|v1\d{2,3}|v\d+[._]\d+[._]\d+|round[_\s-]?\d|review[_\s-](?:rc|r)\d|signoff|audit)([_\s-]|$)', re.I)
 
 prod = inline = integ = seams = unsafe = 0
 tests = []
@@ -91,10 +91,10 @@ for d, dirs, files in os.walk('.'):
         except OSError:
             continue
         langs.add(lang)
-        lines = text.split('\n')
+        lines = text.splitlines()
         tests += TEST_NAME[lang].findall(text)
         if is_test_file(path, lang):
-            integ += len(lines) - 1
+            integ += len(lines)
         elif lang == 'rust':
             unsafe += sum(len(re.findall(r'\bunsafe\b', l)) for l in lines if not l.strip().startswith('//'))
             t, s = rust_inline_split(lines)

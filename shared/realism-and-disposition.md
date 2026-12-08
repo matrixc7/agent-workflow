@@ -2,7 +2,7 @@
 
 > 本文件位于 `~/agent-workflow/shared/realism-and-disposition.md`，是编写 Agent、评审 Agent、裁决 Agent 与提示词撰写方共用的唯一分级口径。评审报告中的每条发现、裁决单与编写侧分诊表中的每个条目，都必须同时标注“严重度（P0/P1/P2）”与“现实性（M/R/X/D）”。两者独立判断，最终处置按本文第 3 节矩阵执行。
 >
-> 若项目存在风险契约文件（标准路径为 `<repo>/.workflow/<project>-risk-contract.md`），契约中的“范围内 / 范围外”清单优先于本文的通用默认值。
+> 若项目存在风险契约文件（标准路径为 `<abs-repo-path>/.workflow/<project>-risk-contract.md`），契约中的“范围内 / 范围外”清单优先于本文的通用默认值。
 
 ## 1. 现实性分级
 

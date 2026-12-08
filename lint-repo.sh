@@ -34,11 +34,17 @@ for pjson in sorted(glob.glob(os.path.join(repo, "**", "plugin.json"), recursive
     if "/.git/" not in pjson:
         errors.append(f"FAIL [plugin]: unexpected plugin.json at {os.path.relpath(pjson, repo)}")
 
-# 2b. 全部 SKILL.md frontmatter 校验（name 须与父目录一致，description 非空）
+# 2b. 全部 SKILL.md frontmatter 校验（精确对齐 3 个技能目录，name 须与父目录一致，description 非空）
 skill_dirs = []
 skill_mds = sorted(glob.glob(os.path.join(repo, "*", "skills", "*", "SKILL.md")))
-if len(skill_mds) < 4:
-    errors.append(f"FAIL [skill]: expected at least 4 SKILL.md files, found {len(skill_mds)}")
+expected_rels = [
+    os.path.normpath("arbiter/skills/arbiter-workflow/SKILL.md"),
+    os.path.normpath("builder/skills/builder-workflow/SKILL.md"),
+    os.path.normpath("builder/skills/github-release-prep/SKILL.md"),
+]
+actual_rels = [os.path.relpath(p, repo) for p in skill_mds]
+if actual_rels != expected_rels:
+    errors.append(f"FAIL [skill]: expected skills {expected_rels}, found {actual_rels}")
 for skill_md in skill_mds:
     rel = os.path.relpath(skill_md, repo)
     sdir = os.path.dirname(skill_md)
@@ -109,7 +115,7 @@ for root, dirs, files in os.walk(repo):
                     errors.append(f"FAIL [privacy]: non-placeholder email '@{dom}' in {rel}:{lineno}")
             for m in WF_PATH_RE.finditer(line):
                 sub = m.group(1).rstrip(".,;:)")
-                if not sub or sub.startswith("packs/"):
+                if not sub:
                     continue
                 target_in_repo = os.path.normpath(os.path.join(repo, sub))
                 if not os.path.exists(target_in_repo):

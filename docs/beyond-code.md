@@ -124,12 +124,12 @@
 
 ---
 
-## 5. 在本仓库扩展新领域包的目录规范
+## 5. 扩展非代码领域工作区的目录规范
 
-当你准备在某个非代码领域长期运行四方协作流时，可在 `~/agent-workflow/packs/<domain-name>/` 下按以下结构建立专用领域包（可交由编写或裁决 Agent 生成初稿）：
+当你准备在某个非代码领域长期运行四方协作流时，可在该领域项目自己的 `.workflow/domain-pack/`（或独立领域模板目录 `~/domain-packs/<domain-name>/`）下按以下结构建立专用领域包（可交由编写或裁决 Agent 生成初稿）：
 
 ```text
-~/agent-workflow/packs/<domain-name>/
+<abs-repo-path>/.workflow/domain-pack/
 ├── README.md                   本领域过度防御的症状画像与使用入口
 ├── risk-contract-template.md   本领域的质量与受众契约模板
 ├── realism-and-fix-ladder.md   本领域的 M/R/X/D 判定实例与 0-4 级修改阶梯
@@ -138,4 +138,4 @@
 └── lint-and-metrics.py         本领域的篇幅、限定词密度与提示词质检脚本
 ```
 
-通用运转流程仍完全复用裁决端 [`arbiter-workflow`](../arbiter/skills/arbiter-workflow/SKILL.md) 与编写端 [`builder-defense`](../builder/skills/builder-defense/SKILL.md) 中的立项、分诊、裁决单、3 轮上限与版本复盘机制，无需重造轮子。
+通用运转流程仍完全复用裁决端 [`arbiter-workflow`](../arbiter/skills/arbiter-workflow/SKILL.md) 与编写端 [`builder-workflow`](../builder/skills/builder-workflow/SKILL.md) 中的立项、分诊、裁决单、`rc1`～`rc3` 三轮上限与版本复盘机制，无需重造轮子。
