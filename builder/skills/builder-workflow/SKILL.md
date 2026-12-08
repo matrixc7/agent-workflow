@@ -21,6 +21,7 @@ description: >-
    - **检测到 `kettu` MCP 服务时（Kettu 单窗口星型模式）**：按需读取 `~/agent-workflow/shared/kettu-dispatch.md`。本会话兼任调度中心，通过 `start_session(mode="read-only")` + 自动 `archive_session` + Kettu `send_message` 在后台自动串联评审与常驻 `arbiter: <project>` 子会话，并用单份右侧 Kettu Artifact 看板呈现待拍板内容（不输出手工复制代码块；每当裁决返回 `草案` 或 `待确认` 时必须停下等待维护者拍板）。
    - **无 `kettu` MCP 服务时（通用 CLI / IDE 模式）**：按需读取 `~/agent-workflow/shared/handoff-templates.md`，在维护者确认后于回复末尾输出填好真实绝对路径的下一棒交接代码块。
 3. **裁决优先、最低阶梯与单测试预算**：启用裁决时绝不自行分诊，只按已确认裁决单第 3 节修复；罕见异常默认第 2 级“失败即关闭”；每个已修根因最多 1 条按行为命名的回归测试（`X`/`D` 类不写测试）；给出 `PASS` 后除纯机械升版外立即冻结。
+4. **主会话上下文节流（保住第一作者写码记忆，剥离过程噪音）**：业务代码始终由编写主会话亲自实现与修补以保持连续记忆；大范围跨目录源码检索、存量仓承诺盘点与陌生协议摸底优先下沉给宿主内置的同回合只读子代理（如 `research` / `Explore` subagent，若宿主支持），仅向主会话回传带 `[file:line]` 锚点的精炼事实；`/tmp` 沙盒编译与测试循环默认将冗长输出写入沙盒临时日志，仅在对话中回显失败诊断与末尾计数摘要；Kettu 右侧看板演进优先采用 `update_artifact` 的 `edits` 局部增量替换。
 
 ---
 
@@ -28,7 +29,7 @@ description: >-
 
 ### 阶段 A0：只读取证探索与方案做减法（新项目与新特性通用）
 
-1. 对参考实现、既有代码、本机工具链与上下游协议执行只读检查或 `/tmp` 最小探针核验，摸清事实再给方案。
+1. 对参考实现、既有代码、本机工具链与上下游协议执行只读检查或 `/tmp` 最小探针核验（大范围源码或文档检索优先委派宿主内置同回合只读 subagent 回传锚点摘要），摸清事实再给方案。
 2. 优先选用成熟系统原语与正交解耦设计，主动建议砍掉易膨胀特性，每轮对分歧点附推荐、理由与不选代价。
 
 ### 路径 A1-新项目（或新建大型子系统）：固化蓝图 → 起草首份风险契约
@@ -61,7 +62,7 @@ description: >-
 
 1. 读取 [`review-handoff.md`](./references/review-handoff.md)、[`prompt-templates.md`](./references/prompt-templates.md)（`rc-review` / `rc-signoff` / `simplify`）及 [`sandbox-and-gates.md`](./references/sandbox-and-gates.md) 匹配技术栈小节，采集紧凑冻结指纹落盘 `<abs-prompt-path>`，运行 `lint-handoff.sh` 确保 `fail=0`。
 2. **执行宿主自适应交接**：
-   - **Kettu 环境**：按 `kettu-dispatch.md` 第 2.2 节自动调用 `start_session(mode="read-only")` 拉起评审子会话 → 回调后自动拷回 `/tmp` 报告、`archive_session` 归档评审窗口、调用 Kettu `send_message` 转交 `arbiter: <project>` → 裁决回调后 `update_artifact` 刷新右侧看板请维护者确认；
+   - **Kettu 环境**：按 `kettu-dispatch.md` 第 2.2 节自动调用 `start_session(mode="read-only")` 拉起评审子会话 → 回调后自动拷回 `/tmp` 报告、`archive_session` 归档评审窗口、调用 Kettu `send_message` 转交 `arbiter: <project>` → 裁决回调后 `update_artifact`（优先用 `edits` 增量替换）刷新右侧看板请维护者确认；
    - **通用 CLI 环境**：按 `handoff-templates.md` 第 2 节在回复末尾输出单行评审启动指令块。
 
 ---

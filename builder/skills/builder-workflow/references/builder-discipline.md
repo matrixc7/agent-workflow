@@ -58,9 +58,10 @@
 - 禁止在修复说明和核验项中使用全称承诺措辞：`全部分支`、`全程`、`全生命周期`、`无盲区`、`任意时刻`、`无论……均`、`绝不`、`100%`。
 - 验收标准固定为两条：原始触发场景不再复现；一条正常路径对照通过。
 
-## 6. 过程文档、交接台账与仓库卫生
+## 6. 过程文档、上下文节流与仓库卫生
 
 - 过程文档统一带 `<project>-` 前缀（版本号 `<version>` 统一带 `v`）存放在仓库内被 `.git/info/exclude` 忽略的 `.workflow/`（约定见 `~/agent-workflow/shared/workflow-directory.md`）。编写端交接台账写 `.workflow/<project>-builder-handoff.md`，候选轮次文档写 `.workflow/rc/<project>-<version>-rc<N>-{prompt,report,decision}.md`。
+- **主会话上下文节流**：大范围只读源码检索与参考盘点优先委派宿主内置同回合只读 subagent（仅向主会话回传 `[file:line]` 事实摘要，业务代码仍由主会话亲自编写以保持第一作者连续记忆）；`/tmp` 沙盒编译与测试循环将冗长输出重定向至 `$SB/*.log` 临时文件，仅在对话上下文中回显失败诊断与末尾通过计数摘要。
 - **禁止执行 `git clean -x`、`git clean -X`、`git clean -fdx`**：它们会删除整个 `.workflow/` 与未跟踪的本地规则副本。清理构建产物时只删除具体目录或使用语言工具自带的清理命令。
 - 不对 `.workflow/` 或未跟踪的工作流规则副本使用 `git add -f`；提交前确认 `git status` 中没有上述条目。
 - 评审进行期间不改动仓库已跟踪内容；`.workflow/` 内只有评审方写本轮报告、裁决方写裁决单与 `<project>-risk-contract.md`。

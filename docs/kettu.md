@@ -24,9 +24,9 @@
 ```mermaid
 flowchart LR
     U["维护者 (仅在主窗口对话)"] <--> B["编写主会话 (builder-workflow)"]
-    B -->|"start_session (mode=read-only) + 跑完自动 archive_session"| R["评审子会话 (review: <project> <version>-<rc>)"]
+    B -->|"start_session (mode=read-only) + 跑完自动 archive_session"| R["评审子会话 (review: <version>-<rc> (<project>))"]
     B <-->|"start_session / send_message 长期复用"| A["裁决子会话 (arbiter: <project>)"]
-    B -->|"create_artifact / update_artifact + read_comments"| K["右侧栏单活看板 (board: <project>)"]
+    B -->|"create_artifact / update_artifact (edits) + read_comments"| K["右侧栏单活看板 (board: <project>)"]
 ```
 
 ---
@@ -41,7 +41,7 @@ flowchart LR
    - **后台自动发生的 4 件事**：① 在仓内建好 `.workflow/{rc,archive}`、`AGENTS.md`（写入 `.git/info/exclude`，`git status` 保持全空）与 `<project>-blueprint.md`；② 调用 `remember(layer="project")` 存入模型绑定与环境事实；③ 左侧栏自动拉起 `arbiter: <project>` 起草 `<project>-risk-contract.md`（`草案`）并跑通 `lint-handoff.sh`；④ 裁决回调后，**右侧栏自动弹出《`board: <project>`》看板**展示契约草案与推荐项。
 3. **确认契约并原地编码**：查看右侧栏看板（可直接在文字上划词留批注），在主窗口回复 `按推荐确认，开始实现 v0.1.0`。主会话通知裁决定稿契约后，在当前窗口写完代码并在 `/tmp` 沙盒跑通本地测试、运行 [`defense-metrics.sh`](../shared/scripts/defense-metrics.sh) 写入基线。
 4. **一键跑完“只读评审 → 归档清理 → 裁决分诊”两跳**：你在终端试用核心命令满意后，在主窗口发送 `开始 rc1 评审`。主会话自动完成：
-   - 采集紧凑冻结指纹生成 `rc1-prompt.md` → 拉起 `mode: "read-only"` 评审子会话（`review: <project> v0.1.0-rc1`）；
+   - 采集紧凑冻结指纹生成 `rc1-prompt.md` → 拉起 `mode: "read-only"` 评审子会话（`review: v0.1.0-rc1 (<project>)`）；
    - 评审在 `/tmp` 沙盒实测完回调 → 主会话自动拷回 `/tmp/` 报告（如有）、**立即调用 `archive_session` 归档关掉该评审窗口**、不自行分诊直接 `send_message` 转交 `arbiter: <project>`；
    - 裁决验零漂移、过滤掉 `X` 类极端脑洞写出 `rc1-decision.md`（`待确认`）回调 → **右侧栏看板自动翻新为 `rc1` 分诊表**等待你拍板。
 5. **原地修复放行与发版复盘**：
@@ -82,6 +82,7 @@ flowchart LR
 
 ---
 
-## 4. `/compact` 与重启 Kettu 后的无损重连
+## 4. 主会话上下文节流、`/compact` 与重启 Kettu 后的无损重连
 
-`.workflow/<project>-builder-handoff.md` 中持久保存了常驻裁决子会话 ID（标题 `arbiter: <project>`）与右侧看板 `artifact_id`（标题 `board: <project>`）。上下文偏高时说一句 `刷新 builder-handoff 准备压缩` 后执行 `/compact`（或重启 Kettu 新开主会话），首句只需发送 `读取 .workflow/<project>-builder-handoff.md 继续推进`，主会话即会自动通过 `list_sessions` 与 `list_artifacts` 重新接回原裁决子会话与右侧看板。
+- **日常自动节流（无需拆分独立编写子会话）**：编写主会话保持唯一亲手写码人身份以确保试用微调与 `rc2` 修复时的第一作者记忆连续，同时通过三项规则剥离过程噪音——大范围只读源码检索优先下沉给宿主内置同回合只读 subagent（仅回传 `[file:line]` 事实摘要）、`/tmp` 沙盒编译测试将完整日志落临时文件（对话仅回显报错与计数摘要）、右侧看板演进优先走 `update_artifact(edits=[...])` 局部增量替换。
+- **`/compact` 与跨重启恢复**：`.workflow/<project>-builder-handoff.md` 中持久保存了常驻裁决子会话 ID（标题 `arbiter: <project>`）与右侧看板 `artifact_id`（标题 `board: <project>`）。上下文偏高时说一句 `刷新 builder-handoff 准备压缩` 后执行 `/compact`（或重启 Kettu 新开主会话），首句只需发送 `读取 .workflow/<project>-builder-handoff.md 继续推进`，主会话即会自动通过 `list_sessions` 与 `list_artifacts` 重新接回原裁决子会话与右侧看板。

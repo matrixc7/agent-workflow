@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | `builder: <project>` | [`../builder/`](../builder/skills/builder-workflow/SKILL.md) | `<project>-blueprint.md`（新项目）<br>`<project>-builder-handoff.md` | 多轮取证定方案后触发裁决起草契约；送审 `rc<N>` 触发独立评审；发版输出终端命令与复盘 |
 | `arbiter: <project>` | [`../arbiter/`](../arbiter/skills/arbiter-workflow/SKILL.md) | `<project>-risk-contract.md`<br>`rc/<project>-<version>-rc<N>-decision.md` | 契约定稿授权编写实现；裁决单确认后驱动最小修复或冻结发版；复盘更新契约 |
-| `review: <project> <version>-rc<N>` | [`../reviewer/`](../reviewer/reviewer-discipline.md) | `rc/<project>-<version>-rc<N>-report.md` | 所在工具零配置；每轮新开执行只读评审（Kettu 中跑完自动归档），写完报告转交裁决 |
+| `review: <version>-rc<N> (<project>)` | [`../reviewer/`](../reviewer/reviewer-discipline.md) | `rc/<project>-<version>-rc<N>-report.md` | 所在工具零配置；每轮新开执行只读评审（Kettu 中跑完自动归档），写完报告转交裁决 |
 | 终端 | — | — | 执行发布命令与 `.workflow/` 归档备份 |
 
 两条铁律：

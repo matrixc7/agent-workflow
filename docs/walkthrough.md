@@ -22,7 +22,7 @@ cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 | --- | --- | --- |
 | `builder: memo-vault` | Antigravity（主力编码模型） | 长期复用；维护静态蓝图 `memo-vault-blueprint.md` 与动态台账 `memo-vault-builder-handoff.md` |
 | `arbiter: memo-vault` | Claude Code 或独立窗口（异构推理模型） | 长期复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
-| `review: memo-vault v0.1.0-rc<N>` | Codex CLI 或另一独立窗口（异构审查模型） | **每个 `rc<N>` 候选轮次新开**，零配置，只写当轮 `*-report.md` |
+| `review: v0.1.0-rc<N> (memo-vault)` | Codex CLI 或另一独立窗口（异构审查模型） | **每个 `rc<N>` 候选轮次新开**，零配置，只写当轮 `*-report.md` |
 
 ---
 

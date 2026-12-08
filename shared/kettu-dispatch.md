@@ -13,7 +13,7 @@
 2. **调用规范**：Kettu MCP 参数须传原生对象（Object）；`list_sessions`、`archive_session`、`mark_session_read`、`read_comments`、`terminal_run` 通过 `call_kettu_tool(tool="<name>", arguments={...})` 调用；跨会话发消息调用 **Kettu MCP 的 `send_message`**（参数 `{"id": "<session_id>", "text": "..."}`）。
 3. **异构模型与权限模式选型（首次派发前调用 `list_agents`）**：
    - 优先采用 Kettu `project` 记忆中记录的维护者模型偏好；未指定时按异构原则自动选取：
-     - **评审子会话（每轮 `rc<N>` 新开，用完即归档，标题固定为 `review: <project> <version>-<rc>`）**：优先选与编写不同模型家族且支持硬件级只读的运行时（如 `codex` + `gpt-6.2-sol`），**显式传入 `mode: "read-only"`**。
+     - **评审子会话（每轮 `rc<N>` 新开，用完即归档，标题固定为 `review: <version>-<rc> (<project>)`）**：优先选与编写不同模型家族且支持硬件级只读的运行时（如 `codex` + `gpt-6.2-sol`），**显式传入 `mode: "read-only"`**。
      - **裁决子会话（每项目 1 个常驻复用，标题固定为 `arbiter: <project>`）**：必须选与评审不同的模型，优先第三模型家族高推理档（如 `claude-opus-5-5`）；**省略 `mode` 参数**以继承对 `.workflow/` 的写权限。
 4. **维护者拍板红线**：`评审子会话 → 主会话回收归档 → 转交裁决子会话` 自动连续流转；但每当裁决产出 `草案` 风险契约或 `待确认` 裁决单时，编写主会话**必须刷新右侧 Kettu Artifact 看板并停下等待维护者确认**，严禁越权代确认或提前改业务代码。
 
@@ -52,7 +52,7 @@
 
 ### 2.2 拉起一次性只读评审子会话（每轮 `rc<N>` 新开，回调后立即归档）
 
-调用 `start_session`（`title: "review: <project> <version>-<rc>"`，`mode: "read-only"`）：
+调用 `start_session`（`title: "review: <version>-<rc> (<project>)"`，`mode: "read-only"`）：
 
 ```text
 你是独立只读评审 Agent（Kettu 一次性只读子会话，不派发子会话，不输出跨窗口手工粘贴代码块）。请严格按照 <abs-prompt-path> 对 <abs-repo-path> 执行 <version>-<rc> 冻结候选评审，并遵循 <abs-workflow-home>/reviewer/reviewer-discipline.md。
@@ -65,5 +65,5 @@
 
 ## 3. 单项目单活 Artifact 看板与 Kettu 项目记忆
 
-- **单份演进式右侧看板**：每项目仅创建 **1 个** Kettu HTML Artifact（标题固定为 `board: <project>`），在契约草案、定稿、每轮 `rc<N>` 裁决单待确认、放行与版本复盘时通过 `create_artifact` / `update_artifact` 原地演进；支持 `read_comments` 读取维护者划词批注并用 `reply_comment` / `resolve_comment` 闭环。磁盘 `.workflow/` 仍是唯一机器质检真源。
+- **单份演进式右侧看板（优先 `edits` 局部增量更新）**：每项目仅创建 **1 个** Kettu HTML Artifact（标题固定为 `board: <project>`）。首次调用 `create_artifact` 建立完整页面骨架后，后续在契约草案、定稿、每轮 `rc<N>` 裁决单待确认、放行与版本复盘时，优先调用 `update_artifact` 的 `edits`（配合 `base_version` 传入 `{old_text, new_text}` 局部替换状态与表格，避免每次重传整页 HTML 撑大主会话上下文）；支持 `read_comments` 读取维护者划词批注并用 `reply_comment` / `resolve_comment` 闭环。磁盘 `.workflow/` 仍是唯一机器质检真源。
 - **节制使用 Kettu 项目记忆**：仅用 `remember(layer="project")` 保存维护者指定的模型搭配与关键实测环境怪癖，不记轮次流水账。
