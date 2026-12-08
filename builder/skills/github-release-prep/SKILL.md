@@ -64,17 +64,17 @@ description: >-
    - 若本机存在 `~/agent-workflow/shared/scripts/capture-fingerprint.sh`，对其运行一次只读检查，确认工作区仅含预期的机械升版修改，且 `.workflow/` 与未跟踪的本地工作流规则副本均未出现在 `git status` 中；
    - 扫描 `/tmp/<project>-<version>-release/` 下的文案与当前 `git diff`，确认零 `U+FF01` 中文感叹号、零宿主机真实用户名路径与非占位符个人邮箱；
    - 若仓库存在 `.workflow/<project>-builder-handoff.md`，同步刷新记录待发布版本状态与 `/tmp/<project>-<version>-release/` 产物目录。
-3. **输出分步终端命令（及工作流项目专属的版本复盘指令）**：
-   - **代码块一（必出）**：按 `提交推送 -> 盯守远端 CI 全绿 -> 运行一键封包脚本 -> 打 Tag 并执行 gh release create --title "<project> <version>" -> 可选备份 .workflow/` 顺序提供供维护者亲自执行的终端命令块；
-   - **代码块二（仅当仓库启用 `.workflow/` 时输出）**：按 `~/agent-workflow/shared/handoff-templates.md` 第 4 节附上发布完成后直接复制给**裁决会话**的五分钟版本复盘指令块（填好真实参数与绝对路径，零占位符；首版省略 `<prev-tag>`）：
-     ```text
-     <project> <version> 已完成发布。请读取风险契约 <abs-risk-contract-path> 与本版 rc 记录，运行 defense-metrics.sh <abs-repo-path> <prev-tag>，按 arbiter-workflow 流程 D 完成五问复盘，将结论更新至风险契约（跑 lint-handoff.sh 校验），并给出下一版本范围推荐供我确认。
-     ```
+3. **输出分步终端命令并按宿主环境衔接版本复盘**：
+   - **终端发布命令块（必出）**：按 `提交推送 -> 盯守远端 CI 全绿 -> 运行一键封包脚本 -> 打 Tag 并执行 gh release create --title "<project> <version>" -> 可选备份 .workflow/` 顺序提供供维护者亲自执行的终端命令块；
+   - **发版后流程 D 五分钟复盘（仅当仓库启用 `.workflow/` 时）**：
+     - **Kettu 环境**：待维护者告知“已完成发布”后，编写主会话按 `~/agent-workflow/shared/kettu-dispatch.md` 自动调用 Kettu `send_message` 通知 `arbiter: <project>` 执行流程 D 复盘并刷新右侧看板；
+     - **通用 CLI 环境**：按 `~/agent-workflow/shared/handoff-templates.md` 第 4 节紧随终端命令附上供复制给裁决会话的复盘指令块。
 
 ## 关联文件索引
 
 | 路径 | 用途 |
 | --- | --- |
-| `~/agent-workflow/shared/handoff-templates.md` | 工作流项目发版后输出的版本复盘交接短句与统一占位符口径 |
+| `~/agent-workflow/shared/kettu-dispatch.md` | Kettu 环境：发版后通过 `send_message` 自动触发裁决子会话流程 D 复盘 |
+| `~/agent-workflow/shared/handoff-templates.md` | 通用 CLI 环境：输出发版后版本复盘交接代码块 |
 | `~/agent-workflow/shared/scripts/capture-fingerprint.sh` | 交付前核验工作区仅含机械升版且 `.workflow/` 与本地规则副本已忽略 |
 | `~/agent-workflow/arbiter/skills/arbiter-workflow/SKILL.md` | 下游裁决会话执行的流程 D 五分钟版本复盘 |

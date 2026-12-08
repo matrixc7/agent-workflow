@@ -22,7 +22,7 @@
 
 ### 候选范围与风险契约
 
-- 基线与范围：`HEAD = <40-char-sha>`（对比基线：`<prev-tag 或新项目首版全仓>`，结合架构蓝图 `<abs-blueprint-path>`）；当前工作区共 `<N>` 项变更。
+- 基线与范围：`HEAD = <40-char-sha>`（对比基线：`<prev-tag 或新项目首版全仓>`；如有架构蓝图结合 `<abs-blueprint-path>`）；当前工作区共 `<N>` 项变更。
 - 本版核心变更摘要（只写做了什么，不写全称覆盖承诺）：
   1. **<模块一>**（`<files>`）：<关键实现与边界说明>。
   2. **<模块二>**（`<files>`）：<关键实现与边界说明>。
@@ -53,8 +53,10 @@
 
 1. **二值放行结论**：`PASS` 或 `HOLD`。仅 M/R 类 `P0`/`P1` 与机械门禁失败可导致 `HOLD`；`P2` 不阻断放行；`X`/`D` 不阻断放行（现实性 M/R/X/D 定义见 `<abs-workflow-home>/shared/realism-and-disposition.md`）。每条发现标明严重度、现实性、触发条件、`[file:line]` 与最小修法；`P2` 与观察项各最多 5 条。
 2. **专项核验与门禁实录简表**（命令、退出码、关键计数与未验证边界声明），以及**一行评审前后冻结指纹零漂移确认**。
-3. **聊天回复末尾交接代码块**（若报告暂存 `/tmp/` 先附一行 `cp` 命令；未启用裁决会话时改为转交编写会话出分诊表）：
-   `<project> <version>-rc1 评审报告已落盘于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核评审期间零漂移，随后按 arbiter-workflow 流程 B 分诊并生成裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验通过后请我确认）。`
+3. **回合收工输出（按宿主环境自适应）**：
+   - 若作为 **Kettu 自动派发的只读子会话**运行（严禁再调用 `start_session`）：直接给出报告实际落盘路径（`<abs-report-path>` 或 `/tmp/<report-file-name>`）、`PASS / HOLD` 结论与计数摘要结束回合，主会话会自动回收并转交裁决。
+   - 若在**独立 CLI 窗口**手动运行：在聊天回复末尾附上转交代码块（报告暂存 `/tmp/` 时先附一行 `cp` 命令）：
+     `<project> <version>-rc1 评审报告已落盘于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核评审期间零漂移，随后按 arbiter-workflow 流程 B 分诊并生成裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验通过后请我确认）。`
 ```
 
 ---
@@ -102,8 +104,10 @@
 
 1. **二值放行结论**：`PASS` 或 `HOLD`（仅 M/R 类 `P0`/`P1` 与机械门禁失败可导致 `HOLD`；`P2` 不阻断放行；`X`/`D` 不阻断放行）。
 2. **逐项销账实测记录、门禁结果简表，以及一行评审前后冻结指纹零漂移确认**。
-3. **聊天回复末尾交接代码块**：
-   `<project> <version>-<rc> 评审报告已落盘于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核评审期间零漂移，随后按 arbiter-workflow 流程 B 分诊并生成裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验通过后请我确认）。`
+3. **回合收工输出（按宿主环境自适应）**：
+   - **Kettu 只读子会话**：直接返回报告实际保存路径、`PASS / HOLD` 结论与计数摘要结束回合。
+   - **独立 CLI 窗口**：在回复末尾输出转交代码块：
+     `<project> <version>-<rc> 评审报告已落盘于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核评审期间零漂移，随后按 arbiter-workflow 流程 B 分诊并生成裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验通过后请我确认）。`
 ```
 
 ---

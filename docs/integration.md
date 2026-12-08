@@ -11,12 +11,12 @@
 | [`builder/`](../builder/skills/builder-workflow/SKILL.md) | **编写 Agent** | `cp -r` 复制进编写工具的 `skills/` 目录（按需读取） | 核心闭环技能 `builder-workflow`（含比例防御纪律、阶段 R 送审打包、两主一辅提示词骨架与分技术栈沙盒门禁）及可选发布插件 `github-release-prep` |
 | [`arbiter/`](../arbiter/skills/arbiter-workflow/SKILL.md) | **裁决 Agent** | `cp -r` 复制进裁决工具的 `skills/` 目录（或按路径直读） | 裁决专属技能 `arbiter-workflow`（含 `arbiter-discipline.md` 纪律判例、`risk-contract-template.md` 唯一活契约模板与 `decision-template.md`） |
 | [`reviewer/`](../reviewer/reviewer-discipline.md) | **评审 Agent** | **零安装配置**（每个 `rc<N>` 候选轮次新建会话由单行交接指令按路径强制直读） | `reviewer-discipline.md`（100% 面向评审 Agent 的评审执行纪律权威版） |
-| [`shared/`](../shared/AGENTS.md) | **三方共用底座** | `AGENTS.md` 仅按需放置到目标业务仓库；其余协议、交接模板与 3 个只读脚本固定从 `~/agent-workflow/shared/` 按路径调用 | `AGENTS.md`（工作区角色自适应守则）、`realism-and-disposition.md`、`handoff-templates.md`（跨角色交接短句）、`workflow-directory.md`（顶层三文档规范与骨架）及 `scripts/` 下 3 个只读裁判脚本 |
-| [`docs/`](./walkthrough.md) | **人类维护者** | 人工离线查阅，运行期任何 Agent 都不加载 | `maintainer-one-pager.md`、`walkthrough.md`、本文、`beyond-code.md` |
+| [`shared/`](../shared/AGENTS.md) | **三方共用底座** | `AGENTS.md` 仅按需放置到目标业务仓库；其余协议、双模交接层与 3 个只读脚本固定从 `~/agent-workflow/shared/` 按路径调用 | `AGENTS.md`（角色与宿主自适应守则）、`realism-and-disposition.md`、`kettu-dispatch.md`（Kettu 自动派发）、`handoff-templates.md`（CLI 手工交接）、`workflow-directory.md` 及 `scripts/` 下 3 个只读脚本 |
+| [`docs/`](./walkthrough.md) | **人类维护者** | 人工离线查阅，运行期任何 Agent 都不加载 | `kettu.md`、`maintainer-one-pager.md`、`walkthrough.md`、本文、`beyond-code.md` |
 
 两条核心设计收益：
 
-- **日常对话与其他项目零膨胀**：`shared/AGENTS.md` **不写进** `~/.gemini/config/GEMINI.md`、`~/.claude/CLAUDE.md` 或 `~/.codex/AGENTS.md` 等全局常驻文件，只在启用本工作流的具体业务仓库内放置。
+- **宿主传输层自动适应**：同一套技能安装一次即可在两种环境下自动切换——在 **Kettu 桌面端**中自动启用单窗口后台星型派发与右侧 Artifact 看板（实操细节见 [`kettu.md`](./kettu.md)）；在普通 CLI 或独立 IDE 中自动在确认节点输出跨窗口复制代码块。
 - **同一客户端内多角色零冲突**：`shared/AGENTS.md` 第 1 节内置了会话角色自适应识别规则——即便在同一客户端开三个窗口分别担任编写、评审与裁决，评审与裁决窗口也会自动豁免编写侧代码修改条款，且编写与裁决分别维护独立的 `<project>-builder-handoff.md` 与 `<project>-risk-contract.md`，互不覆盖。
 
 ---
@@ -109,7 +109,18 @@ git check-ignore -v .workflow/ AGENTS.md
    ```
 3. **外部开源仓库且使用其他工具时**：Claude Code 可直接复制为 `<abs-repo-path>/CLAUDE.md`（若无重名）并写入 `info/exclude`；只认根 `AGENTS.md` 的工具不改动工作区规则文件，改为按上方第 2.1 节裸工具冷启动首句读取一次 `~/agent-workflow/shared/AGENTS.md`。
 
-#### 场景三：旧项目外部散落过程文档（或早期 `rounds/` 目录）迁入规程
+#### 场景三：已有存量项目首次引入风险契约与后续版本演进（核心规程）
+
+向从未有过 `.workflow/` 的已有存量代码仓首次接入本工作流时，**必须在修改新版本的第一行业务代码之前建立全局 `<project>-risk-contract.md`**（常规增量迭代无需强行虚造全仓 `blueprint.md`）：
+
+1. **只读采集干净基线棘轮起点**：在已发布的干净基线（如上一版 Tag `v1.2.0` 或干净 `HEAD`）先运行 `defense-metrics.sh <abs-repo-path>` 与一次默认档测试测耗时，拿到存量真实数据（例如存量测试/生产比已达 `1.15`、历史遗留编号测试 `14` 个，则契约第 5 节以该实测值为棘轮起点定为“本版比值不超过 `1.20`、编号测试只减不增 `≤ 14`”，绝不盲套新项目默认数值 `0.8`）。
+2. **三项输入合成首份全局风险契约**：完成上方场景二的零侵入目录与忽略初始化后，交由裁决 Agent 同时结合**① 存量仓 `README.md`/构建清单/关键安全入口逆向盘点出的既有公开承诺**、**② 干净基线 `defense-metrics.sh` 实测棘轮起点**、**③ 本版新需求敲定的明确不做边界及维护者告知的历史已知不修边缘项（直接预填入契约第 7 节已接受风险台账）**，起草项目级全局 `<project>-risk-contract.md` 并跑通 `lint-handoff.sh`。
+3. **定稿后开写与后续三种演进**：
+   - 维护者确认定稿首份风险契约后，编写侧才开始改动新版本业务代码；
+   - **后续常规小版本**（未突破原有风险面）：直接沿用现有 `已定稿` 的风险契约进入编码与 `rc1` 送审，无需重新立项；
+   - **跨大版本引入新风险面 / 老项目减肥瘦身**：新增风险面（如离线工具新增网络服务）在改码前请裁决做契约增量修订；已严重过度防御的老项目先定稿“止血版风险契约”（把过度设计划入第 3 节范围外），再由裁决按流程 C 在第 8 节拟定三批拆除计划。
+
+#### 场景四：早期散落在仓库外部的过程文档（或旧 `rounds/` 目录）迁入规程
 
 若存量项目的早期过程文档散落在仓库之外（如 `~/Downloads/<project>-*.md`），在**两个版本之间**交由编写 Agent 按四步迁入：
 

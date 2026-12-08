@@ -1,6 +1,6 @@
 # 维护者一页纸：用比例防御推进工程
 
-> 写给项目维护者本人。前期立项充分讨论取证后再落盘基线；进入迭代后，每个环节确认完毕都会自动吐出填好真实路径的**下一棒交接指令块**，上下文不足时也能随时存档 `/compact` 续接。完整演练见 [`walkthrough.md`](./walkthrough.md)。
+> 写给项目维护者本人。同一套技能自动适应运行环境：在 **Kettu 桌面端**中你只需在 1 个主窗口对话、看右侧看板拍板（详见 [`kettu.md`](./kettu.md)）；在通用 CLI / 独立 IDE 中每个确认节点自动吐出填好真实路径的下一棒交接代码块（详见 [`walkthrough.md`](./walkthrough.md)）。
 
 ## 1. 一个核心判断
 
@@ -10,13 +10,13 @@
 
 ## 2. 四个窗口与各自维护的交接文件
 
-所有过程文档统一带 `<project>-` 前缀放在 `<repo>/.workflow/` 下（被 `.git/info/exclude` 本地忽略）：
+所有过程文档统一带 `<project>-` 前缀放在 `<abs-repo-path>/.workflow/` 下（被 `.git/info/exclude` 本地忽略）：
 
 | 会话窗口 | 专属目录 | 维护的核心文档 | 流转规律 |
 | --- | --- | --- | --- |
-| `<project> · 编写` | [`../builder/`](../builder/skills/builder-workflow/SKILL.md) | `<project>-blueprint.md`<br>`<project>-builder-handoff.md` | 多轮取证定蓝图后吐出裁决开局指令；送审 `rc<N>` 吐出评审启动指令；发版吐出终端命令与复盘指令 |
-| `<project> · 裁决` | [`../arbiter/`](../arbiter/skills/arbiter-workflow/SKILL.md) | `<project>-risk-contract.md`<br>`rc/<project>-<version>-rc<N>-decision.md` | 契约定稿吐出编写实现指令；裁决单确认后吐出修复或发版指令；复盘后吐出下一版开工指令 |
-| 评审（每轮新开） | [`../reviewer/`](../reviewer/reviewer-discipline.md) | `rc/<project>-<version>-rc<N>-report.md` | 所在工具零配置；粘贴单行指令启动，写完报告吐出转交裁决指令 |
+| `builder: <project>` | [`../builder/`](../builder/skills/builder-workflow/SKILL.md) | `<project>-blueprint.md`（新项目）<br>`<project>-builder-handoff.md` | 多轮取证定方案后触发裁决起草契约；送审 `rc<N>` 触发独立评审；发版输出终端命令与复盘 |
+| `arbiter: <project>` | [`../arbiter/`](../arbiter/skills/arbiter-workflow/SKILL.md) | `<project>-risk-contract.md`<br>`rc/<project>-<version>-rc<N>-decision.md` | 契约定稿授权编写实现；裁决单确认后驱动最小修复或冻结发版；复盘更新契约 |
+| `review: <project> <version>-rc<N>` | [`../reviewer/`](../reviewer/reviewer-discipline.md) | `rc/<project>-<version>-rc<N>-report.md` | 所在工具零配置；每轮新开执行只读评审（Kettu 中跑完自动归档），写完报告转交裁决 |
 | 终端 | — | — | 执行发布命令与 `.workflow/` 归档备份 |
 
 两条铁律：
@@ -28,7 +28,7 @@
 
 | 时刻 | 你要做的事 | 你需要提供的事实 |
 | --- | --- | --- |
-| 立项探索与定契约 | 先与编写会话多轮讨论实测并砍掉臃肿设计，落盘蓝图；再审阅裁决会话起草的风险契约，确认推荐 | 目标受众、现有环境约束、你自己怎么用（如终端尺寸、代理习惯） |
+| 立项或存量接入定契约 | 新项目先多轮取证落盘蓝图，存量项目改码前先测干净基线；随后审阅裁决起草的风险契约并确认 | 目标受众、现有环境约束、你自己怎么用（如终端尺寸、历史已知不修项） |
 | 每份评审报告返回 | 审阅裁决单第 1、2、6 节：看现实性列和改动上限，回复 `按推荐确认。` 或调整某一条 | 一般不需要；对分级有疑问时直接问“为什么这样分级” |
 | `rc3`（第 3 个候选轮次）仍未通过 | 在“接受剩余风险发布 / 回退相关功能 / 推迟到下个版本”中三选一 | 裁决会话会给出推荐；问题非本版引入时，通常选“接受并在下版修复” |
 
@@ -47,11 +47,12 @@
 ## 5. 常用控制短句（随时复制）
 
 - **任何会话上下文不足准备 `/compact` 或换新窗口**：`上下文不足，请将当前已核验事实、已拍板决策与紧接下一步更新到交接文档，并输出压缩后的恢复指令。`
-- **立项多轮讨论成熟准备落盘蓝图**：`方案靠谱了，请按 builder-workflow 阶段 A1 初始化 .workflow/ 与工作区 AGENTS.md 守则，将决策、不做清单与实测事实沉淀到 <project>-blueprint.md，并输出恢复指令与裁决开局指令。`
+- **新项目讨论成熟准备落盘蓝图**：`方案靠谱了，请按 builder-workflow 阶段 A1 初始化 .workflow/ 与工作区守则，将决策、不做清单与实测事实沉淀到 <project>-blueprint.md，并交裁决起草风险契约。`
+- **已有存量项目首次接入立全局风险契约**：`这是存量项目首次接入 builder-workflow，请在改代码前先跑当前干净基线的 defense-metrics.sh、零侵入初始化 .workflow/，并交裁决结合本仓现有文档配置、实测棘轮基线与本版不做边界起草首份全局风险契约。`
 - **确认任何草案或裁决单**：`按推荐确认。`
 - **评审会话中途提问时的统一回复**：`按提示词和纪律文件自行判断；无法安全执行的标为未验证，不扩大权限。`
 - **看到极端假设被当成阻断项（发给裁决）**：`这条属于 X 类，请记入已接受风险台账，不改代码、不写测试。`
-- **编写侧想新增锁/状态/子系统（发给编写）**：`这属于修复阶梯第 4 级，请写清真实场景与行数估算，按 handoff-templates.md 生成审批指令块交裁决会话。`
+- **编写侧想新增锁/状态/子系统（发给编写）**：`这属于修复阶梯第 4 级，请暂停写码，写清真实触发场景与预估行数交裁决会话对比“第 2 级失败即关闭”并报我批准。`
 - **项目已经臃肿（发给裁决）**：`请按 arbiter-workflow 流程 C 做测量与防御地图，给出分批瘦身计划。`
 
 ## 6. 六个工程默认值（不确定时就用它们）

@@ -10,7 +10,7 @@
 <abs-repo-path>/
 ├── AGENTS.md                                      工作区守则副本（复制自 ~/agent-workflow/shared/AGENTS.md，由 .git/info/exclude 忽略）
 └── .workflow/                                     过程文档目录（由 .git/info/exclude 忽略）
-    ├── <project>-blueprint.md                     静态架构基线与实测取证记录（编写整理，维护者确认）
+    ├── <project>-blueprint.md                     静态架构基线与实测取证记录（新项目与大架构重构必建；存量常规迭代按需可选）
     ├── <project>-risk-contract.md                 风险契约与全局台账（裁决维护的唯一活文档：含进度指针、机制观察账、已接受风险与非阻断待办）
     ├── <project>-builder-handoff.md               编写端动态工作树与 /compact 检查点台账（编写维护；裁决只读）
     ├── rc/                                        发布候选三件套（rc1..rc3）与可选静态瘦身盘点（simplify）
@@ -29,7 +29,7 @@
 
 ## 2. 编写端两份顶层文档标准骨架与 `/compact` 存档规程
 
-> `<project>-risk-contract.md` 骨架见 `~/agent-workflow/arbiter/skills/arbiter-workflow/references/risk-contract-template.md`；裁决单骨架见同目录 `decision-template.md`；评审提示词骨架见 `~/agent-workflow/builder/skills/builder-workflow/references/prompt-templates.md`。
+> `<project>-risk-contract.md` 骨架见 `~/agent-workflow/arbiter/skills/arbiter-workflow/references/risk-contract-template.md`；裁决单骨架见同目录 `decision-template.md`；评审提示词骨架见 `~/agent-workflow/builder/skills/builder-workflow/references/prompt-templates.md`。跨角色交接按宿主环境自适应：Kettu 环境读 [`kettu-dispatch.md`](./kettu-dispatch.md)，通用 CLI 环境读 [`handoff-templates.md`](./handoff-templates.md)。
 
 ### 2.1 `<project>-blueprint.md`（立项架构与实测取证基线 · 定稿后保持稳定）
 
@@ -68,8 +68,9 @@
 - `HEAD`：`<short-sha>`；未提交/未跟踪变更清单：`<列表或干净工作树>`
 - 最近一次沙盒测试门禁与 `defense-metrics.sh` 摘要：`<关键计数与比值>`
 
-## 2. 固定基线指针与核心不变量
-- 架构蓝图：`<abs-blueprint-path>`；风险契约：`<abs-risk-contract-path>`
+## 2. 固定基线与会话指针
+- 架构蓝图：`<abs-blueprint-path 或存量常规接入无蓝图>`；风险契约：`<abs-risk-contract-path>`
+- Kettu 协同指针（仅 Kettu 环境填写）：常驻裁决子会话 ID `<arbiter_session_id>`（标题 `arbiter: <project>`）；右侧看板 Artifact ID `<artifact_id>`（标题 `board: <project>`）
 - 不可削弱的 `M`/`R` 核心不变量（禁收录 `X` 类）：<精炼要点>
 
 ## 3. 本阶段增量实测事实与避坑记录
@@ -83,7 +84,7 @@
 ### 2.3 触发刷新与 `/compact` 恢复时机
 
 - **里程碑自动刷新**：编写端在完成首版实现、每轮按单修复、冻结送审、发版预打包时刷新 `<project>-builder-handoff.md`；裁决端在定稿契约、确认每份裁决单、完成流程 D 复盘时直接更新 `<project>-risk-contract.md`（头部进度指针与末尾三张台账）。
-- **上下文不足随时存档**：维护者在任何时刻提出“上下文不足 / 总结存档 / 准备 `/compact`”时，编写端刷入 `<project>-builder-handoff.md`（立项未写码期刷入 `<project>-blueprint.md`），裁决端将未决脉络刷入 `<project>-risk-contract.md`，随后按 [`handoff-templates.md`](./handoff-templates.md) 第 5 节输出零占位符恢复指令代码块。
+- **上下文不足随时存档**：维护者在任何时刻提出“上下文不足 / 总结存档 / 准备 `/compact`”时，编写端刷入 `<project>-builder-handoff.md`（立项未写码期刷入 `<project>-blueprint.md`），裁决端将未决脉络刷入 `<project>-risk-contract.md`；在 Kettu 环境中给出单句重连提示（自动凭 `list_sessions` 与 `list_artifacts` 找回子会话与看板），在通用 CLI 环境中按 [`handoff-templates.md`](./handoff-templates.md) 第 4 节输出恢复代码块。
 
 ---
 

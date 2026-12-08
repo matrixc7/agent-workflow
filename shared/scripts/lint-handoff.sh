@@ -112,17 +112,18 @@ for lineno, line in enumerate(lines, 1):
             say_fail(f"疑似非占位符邮箱 '@{dom}'（行 {lineno}），请替换为 alice@example.com 等。")
 
 PLACEHOLDER_RE = re.compile(
-    r"<(?:"
-    r"abs-[a-z0-9-]+|prior-[a-z0-9-]+|next-[a-z0-9-]+|rc-[a-z0-9-]+|round-[a-z0-9-]+"
+    r"<(?!\!--)(?:"
+    r"abs-[a-z0-9_-]+|prior-[a-z0-9_-]+|next-[a-z0-9_-]+|rc-(?:review|signoff)[^>\n]*|rc-[a-z0-9_-]+|round-[a-z0-9_-]+"
     r"|project|repo|repo_path|workspace-dir|version|ver|prev-ver|next-ver|tag|prev-tag"
-    r"|rc|rcN|round|version/rc|version/round|SHA|40-char-sha|40位完整Commit_SHA"
-    r"|nproc|tmp-info|date|日期|path|files|invariants|untracked-list|untracked-files"
-    r"|Finding-ID|ID|ID 列表|report-file-name|SPDX|domain-name|skill-name|subpath"
-    r"|decision-path|baseline-doc-paths|symbols/lines"
-    r"|真实[^>]{1,25}|展开后[^>]{1,25}|上一[^>]{1,20}|最早[^>]{1,20}|具体[^>]{1,25}"
-    r"|提示词[^>]{1,15}|仓库[^>]{1,15}|报告[^>]{1,15}|裁决单[^>]{1,15}|历史[^>]{1,15}|路径"
-    r"|轻量\s*/\s*完整|命令与预期|一句话[^>]{0,15}|原样粘贴[^>]{0,30}|逐条[^>]{0,20}|按[^>]{1,30}"
+    r"|rc|rcN|round|version/rc|version/round|SHA|40-char-sha|short-sha"
+    r"|nproc|tmp-info|date|path|files|invariants|untracked-list|untracked-files"
+    r"|Finding-ID|ID|report-file-name|SPDX|domain-name|skill-name|subpath"
+    r"|decision-path|baseline-doc-paths|symbols/lines|arbiter_session_id|artifact_id|session_id|name"
+    r"|(?:PASS|HOLD|P0/P1/P2|M/R/X/D|M/R)\b[^>\n]*"
+    r"|[0-9]+(?:\.[0-9]+|-[0-9]+)?"
+    r"|[^>\n]*[\u4e00-\u9fff][^>\n]*"
     r")>"
+    r"|(?<![A-Za-z0-9_])(?:rc|r)<N(?:\+1)?>"
     r"|(?<![A-Za-z0-9_])<(?:N|N\+1|K|M|U|B|N\+M)>"
     r"|\b(?:TODO|TBD)\b"
 )
@@ -179,8 +180,8 @@ elif kind == "decision":
         if not (re.search(r"接受.*风险|已知(?:限制|问题)", text) and "回退" in text and "推迟" in text):
             say_fail("第 3 个候选轮次（rc3）裁决仍为 HOLD，必须按轮数上限给出“接受剩余风险 / 回退 / 推迟”三选一方案。")
 
-    # 重点扫描第 5 节“下一轮评审”验收项（编写侧会原样照抄进下一轮 prompt）
-    m_next = re.search(r"##\s*5\.\s*下一轮评审(.*?)(?:\n##\s|\Z)", text, re.S)
+    # 重点扫描第 5 节“下一候选轮次评审要求”（兼容旧“下一轮评审”）验收项
+    m_next = re.search(r"##\s*5\.\s*下一(?:候选)?轮次?评审[^\n]*(.*?)(?:\n##\s|\Z)", text, re.S)
     sec5 = m_next.group(1) if m_next else ""
     u5 = [l.strip() for l in sec5.splitlines() if UNIV_RE.search(l) and not EXEMPT_RE.search(l)]
     if u5:
@@ -200,8 +201,12 @@ else:
 
     if "风险契约" not in text:
         say_fail("缺少风险契约引用（应写明风险契约文件绝对路径，并声明契约外场景只记观察）。")
-    if not re.search(r"P2[^。\n]{0,20}不(?:阻断|计入放行|影响放行)", text):
-        say_fail("缺少“P2 不阻断放行”的结论规则。")
+    if arch in ("simplify", "simplification-review"):
+        if not re.search(r"不是发版放行签核|无\s*`?PASS\s*/\s*HOLD`?", text):
+            say_warn("simplify 盘点提示词建议显式声明“不是发版放行签核（无 PASS/HOLD 结论）”。")
+    else:
+        if not re.search(r"P2[^。\n]{0,20}不(?:阻断|计入放行|影响放行)", text):
+            say_fail("缺少“P2 不阻断放行”的结论规则。")
     if not re.search(r"现实性|M/R/X|`M`.*`R`.*`X`", text):
         say_fail("缺少现实性分级（M/R/X）要求。")
     if arch in ("rc-signoff", "round-signoff", "targeted-signoff"):

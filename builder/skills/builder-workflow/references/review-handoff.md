@@ -12,7 +12,7 @@
 
 ---
 
-## 一、选定原型与门禁档位
+## 1. 选定原型与门禁档位
 
 1. **两主一辅评审原型**（骨架见同目录 [`prompt-templates.md`](./prompt-templates.md)）：
 
@@ -28,7 +28,7 @@
 
 ---
 
-## 二、采集紧凑冻结指纹与防御度量
+## 2. 采集紧凑冻结指纹与防御度量
 
 1. 运行只读指纹与卫生检查脚本（若存在仓内构建目录先清理；若退出码为 `3` 按 `workflow-directory.md` 第 3 节补齐 `info/exclude`）：
    ```bash
@@ -42,11 +42,13 @@
 
 ---
 
-## 三、落盘提示词、机械质检并交付
+## 3. 落盘提示词、机械质检并按宿主环境交付
 
-1. 按 [`prompt-templates.md`](./prompt-templates.md) 对应原型骨架与 [`sandbox-and-gates.md`](./sandbox-and-gates.md) 匹配技术栈小节，写入 `<abs-repo-path>/.workflow/rc/<project>-<version>-<rc>-prompt.md`（顶部启动指令与末尾收工交接短句对齐 `~/agent-workflow/shared/handoff-templates.md` 第 2 节）。
+1. 按 [`prompt-templates.md`](./prompt-templates.md) 对应原型骨架与 [`sandbox-and-gates.md`](./sandbox-and-gates.md) 匹配技术栈小节，写入 `<abs-repo-path>/.workflow/rc/<project>-<version>-<rc>-prompt.md`。
 2. 运行机械防加码质检（脚本按文件名自动识别原型，退出码须为 `0`，并消除无依据 `WARN`）：
    ```bash
    bash ~/agent-workflow/shared/scripts/lint-handoff.sh <abs-prompt-path>
    ```
-3. 刷新 `<project>-builder-handoff.md` 记录已冻结送审状态，向维护者回复：① 提示词与评审纪律文件链接；② 紧凑冻结简报（`HEAD`、变更计数、门禁档位、`lint-handoff` 结果）；③ 供粘贴至**新建评审会话**的单行启动代码块（零占位符），并提醒裁决确认前勿改仓库。
+3. 刷新 `<project>-builder-handoff.md` 记录已冻结送审状态，并按当前宿主环境执行交接（裁决确认前勿改动仓库）：
+   - **Kettu 环境（存在 `kettu` MCP）**：按 `~/agent-workflow/shared/kettu-dispatch.md` 第 2.2 节调用 `start_session(mode="read-only")` 拉起异构评审子会话并结束回合；回调唤醒后拷回 `/tmp/` 报告（如有）、立即 `archive_session` 归档该评审窗口、调用 Kettu `send_message` 转交 `arbiter: <project>`，待裁决回调后调用 `update_artifact` 刷新右侧看板请维护者确认。
+   - **通用 CLI 环境（无 `kettu` MCP）**：向维护者回复提示词链接、紧凑冻结简报，并按 `~/agent-workflow/shared/handoff-templates.md` 第 2 节输出供粘贴至**新建评审会话**的单行启动代码块。
