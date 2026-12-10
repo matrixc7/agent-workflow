@@ -118,7 +118,7 @@ PLACEHOLDER_RE = re.compile(
     r"|rc|rcN|round|version/rc|version/round|SHA|40-char-sha|short-sha"
     r"|nproc|tmp-info|date|path|files|invariants|untracked-list|untracked-files"
     r"|Finding-ID|ID|report-file-name|SPDX|domain-name|skill-name|subpath"
-    r"|decision-path|baseline-doc-paths|symbols/lines|arbiter_session_id|artifact_id|session_id|name"
+    r"|decision-path|baseline-doc-paths|symbols/lines|main_session_id|arbiter_session_id|artifact_id|session_id|name"
     r"|(?:PASS|HOLD|P0/P1/P2|M/R/X/D|M/R)\b[^>\n]*"
     r"|[0-9]+(?:\.[0-9]+|-[0-9]+)?"
     r"|[^>\n]*[\u4e00-\u9fff][^>\n]*"

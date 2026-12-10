@@ -67,7 +67,7 @@ description: >-
 3. **输出分步终端命令并按宿主环境衔接版本复盘**：
    - **终端发布命令块（必出）**：按 `提交推送 -> 盯守远端 CI 全绿 -> 运行一键封包脚本 -> 打 Tag 并执行 gh release create --title "<project> <version>" -> 可选备份 .workflow/` 顺序提供供维护者亲自执行的终端命令块；
    - **发版后流程 D 五分钟复盘（仅当仓库启用 `.workflow/` 时）**：
-     - **Kettu 环境**：待维护者告知“已完成发布”后，编写主会话按 `~/agent-workflow/shared/kettu-dispatch.md` 自动调用 Kettu `send_message` 通知 `arbiter: <project>` 执行流程 D 复盘并刷新右侧看板；
+     - **Kettu 环境**：待维护者告知“已完成发布”后，编写主会话按 `~/agent-workflow/shared/kettu-dispatch.md` 自动调用 Kettu `send_message` 通知本对话专属的 `arbiter: <project>` 执行流程 D 复盘并刷新右侧看板；
      - **通用 CLI 环境**：按 `~/agent-workflow/shared/handoff-templates.md` 第 4 节紧随终端命令附上供复制给裁决会话的复盘指令块。
 
 ## 关联文件索引

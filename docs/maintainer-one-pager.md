@@ -15,8 +15,8 @@
 | 会话窗口 | 专属目录 | 维护的核心文档 | 流转规律 |
 | --- | --- | --- | --- |
 | `builder: <project>` | [`../builder/`](../builder/skills/builder-workflow/SKILL.md) | `<project>-blueprint.md`（新项目）<br>`<project>-builder-handoff.md` | 多轮取证定方案后触发裁决起草契约；送审 `rc<N>` 触发独立评审；发版输出终端命令与复盘 |
-| `arbiter: <project>` | [`../arbiter/`](../arbiter/skills/arbiter-workflow/SKILL.md) | `<project>-risk-contract.md`<br>`rc/<project>-<version>-rc<N>-decision.md` | 契约定稿授权编写实现；裁决单确认后驱动最小修复或冻结发版；复盘更新契约 |
-| `review: <version>-rc<N> (<project>)` | [`../reviewer/`](../reviewer/reviewer-discipline.md) | `rc/<project>-<version>-rc<N>-report.md` | 所在工具零配置；每轮新开执行只读评审（Kettu 中跑完自动归档），写完报告转交裁决 |
+| `arbiter: <project>` | [`../arbiter/`](../arbiter/skills/arbiter-workflow/SKILL.md) | `<project>-risk-contract.md`<br>`rc/<project>-<version>-rc<N>-decision.md` | 契约定稿授权编写实现；裁决单确认后驱动最小修复或冻结发版；复盘更新契约（Kettu 中与所属编写主对话绑定） |
+| `review: <version>-rc<N> (<project>)` | [`../reviewer/`](../reviewer/reviewer-discipline.md) | `rc/<project>-<version>-rc<N>-report.md` | 所在工具零配置；每轮新开执行只读评审（Kettu 中跑完保留在侧边栏不自动归档），写完报告转交裁决 |
 | 终端 | — | — | 执行发布命令与 `.workflow/` 归档备份 |
 
 两条铁律：
@@ -47,8 +47,8 @@
 ## 5. 常用控制短句（随时复制）
 
 - **任何会话上下文不足准备 `/compact` 或换新窗口**：`上下文不足，请将当前已核验事实、已拍板决策与紧接下一步更新到交接文档，并输出压缩后的恢复指令。`
-- **新项目讨论成熟准备落盘蓝图**：`方案靠谱了，请按 builder-workflow 阶段 A1 初始化 .workflow/ 与工作区守则，将决策、不做清单与实测事实沉淀到 <project>-blueprint.md，并交裁决起草风险契约。`
-- **已有存量项目首次接入立全局风险契约**：`这是存量项目首次接入 builder-workflow，请在改代码前先跑当前干净基线的 defense-metrics.sh、零侵入初始化 .workflow/，并交裁决结合本仓现有文档配置、实测棘轮基线与本版不做边界起草首份全局风险契约。`
+- **新项目讨论成熟准备落盘蓝图（Kettu 中顺带指定评审与裁决的 `宿主工具/模型/思考强度/工具权限`）**：`方案靠谱了，请按 builder-workflow 阶段 A1 初始化 .workflow/ 与工作区守则，将决策、不做清单与实测事实沉淀到 <project>-blueprint.md，并交裁决起草风险契约。`
+- **已有存量项目首次接入立全局风险契约（Kettu 中顺带指定评审与裁决的四元组）**：`这是存量项目首次接入 builder-workflow，请在改代码前先跑当前干净基线的 defense-metrics.sh、零侵入初始化 .workflow/，并交裁决结合本仓现有文档配置、实测棘轮基线与本版不做边界起草首份全局风险契约。`
 - **确认任何草案或裁决单**：`按推荐确认。`
 - **评审会话中途提问时的统一回复**：`按提示词和纪律文件自行判断；无法安全执行的标为未验证，不扩大权限。`
 - **看到极端假设被当成阻断项（发给裁决）**：`这条属于 X 类，请记入已接受风险台账，不改代码、不写测试。`

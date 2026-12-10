@@ -16,13 +16,13 @@ cp -r ~/agent-workflow/builder/skills/* ~/.gemini/config/skills/
 cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 ```
 
-你需要三类会话（建议优先搭配不同模型家族，裁决与评审避免使用同一模型）：
+你需要三类会话，开局前先为三方明确选定各自的**宿主工具、模型、思考强度与工具权限**（建议优先搭配不同模型家族，裁决与评审避免使用同一模型）：
 
 | 会话 | 工具与模型（示例） | 生命周期与维护的顶层文档 |
 | --- | --- | --- |
 | `builder: memo-vault` | Antigravity（主力编码模型） | 长期复用；维护静态蓝图 `memo-vault-blueprint.md` 与动态台账 `memo-vault-builder-handoff.md` |
-| `arbiter: memo-vault` | Claude Code 或独立窗口（异构推理模型） | 长期复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
-| `review: v0.1.0-rc<N> (memo-vault)` | Codex CLI 或另一独立窗口（异构审查模型） | **每个 `rc<N>` 候选轮次新开**，零配置，只写当轮 `*-report.md` |
+| `arbiter: memo-vault` | Claude Code 或独立窗口（异构推理模型） | 本对话周期内复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
+| `review: v0.1.0-rc<N> (memo-vault)` | Codex CLI 或另一独立窗口（异构审查模型，只读权限） | **每个 `rc<N>` 候选轮次新开**，零配置，只写当轮 `*-report.md` |
 
 ---
 

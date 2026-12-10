@@ -18,7 +18,7 @@ description: >-
 
 1. **先取证立契约，拍板后再写业务代码**：无论是新项目还是存量项目首次接入，绝不在风险契约定稿前抢跑修改业务代码。
 2. **宿主传输层自动切换（互斥按需读取）**：
-   - **检测到 `kettu` MCP 服务时（Kettu 单窗口星型模式）**：按需读取 `~/agent-workflow/shared/kettu-dispatch.md`。本会话兼任调度中心，通过 `start_session(mode="read-only")` + 自动 `archive_session` + Kettu `send_message` 在后台自动串联评审与常驻 `arbiter: <project>` 子会话，并用单份右侧 Kettu Artifact 看板呈现待拍板内容（不输出手工复制代码块；每当裁决返回 `草案` 或 `待确认` 时必须停下等待维护者拍板）。
+   - **检测到 `kettu` MCP 服务时（Kettu 单窗口星型模式）**：按需读取 `~/agent-workflow/shared/kettu-dispatch.md`。本会话兼任调度中心：首次派发子会话前先确认维护者已显式指定三方四元组（宿主工具 / 模型 / 思考强度 / 工具权限，未提供时仅发 4 行极简提示，绝不静默盲选），随后通过 `start_session` 与 Kettu `send_message` 在后台自动串联隶属当前对话的专属评审与 `arbiter: <project>` 子会话（保留子会话不自动归档，严禁跨主对话串用旧裁决会话），并用单份右侧 Kettu Artifact 看板呈现待拍板内容（每当裁决返回 `草案` 或 `待确认` 时必须停下等待维护者拍板）。
    - **无 `kettu` MCP 服务时（通用 CLI / IDE 模式）**：按需读取 `~/agent-workflow/shared/handoff-templates.md`，在维护者确认后于回复末尾输出填好真实绝对路径的下一棒交接代码块。
 3. **裁决优先、最低阶梯与单测试预算**：启用裁决时绝不自行分诊，只按已确认裁决单第 3 节修复；罕见异常默认第 2 级“失败即关闭”；每个已修根因最多 1 条按行为命名的回归测试（`X`/`D` 类不写测试）；给出 `PASS` 后除纯机械升版外立即冻结。
 4. **主会话上下文节流（保住第一作者写码记忆，剥离过程噪音）**：业务代码始终由编写主会话亲自实现与修补以保持连续记忆；大范围跨目录源码检索、存量仓承诺盘点与陌生协议摸底优先下沉给宿主内置的同回合只读子代理（如 `research` / `Explore` subagent，若宿主支持），仅向主会话回传带 `[file:line]` 锚点的精炼事实；`/tmp` 沙盒编译与测试循环默认将冗长输出写入沙盒临时日志，仅在对话中回显失败诊断与末尾计数摘要；Kettu 右侧看板演进优先采用 `update_artifact` 的 `edits` 局部增量替换。
@@ -36,7 +36,7 @@ description: >-
 
 1. 按 `~/agent-workflow/shared/workflow-directory.md` 第 3 节初始化 `<abs-repo-path>/.workflow/{rc,archive}`、工作区 `AGENTS.md` 与 `.git/info/exclude`。
 2. 按 `workflow-directory.md` 第 2.1 节落盘 `<project>-blueprint.md`（标 `状态：已定稿（<date>）`，含实测底层事实与“明确不做清单”）。
-3. 交由裁决起草 `<project>-risk-contract.md`（Kettu 环境按 `kettu-dispatch.md` 场景 A1 自动拉起 `arbiter: <project>` 并在回调后创建右侧看板；CLI 环境按 `handoff-templates.md` 输出双代码块；小型脚本不设裁决时由本会话直接按 `risk-contract-template.md` 起草并跑 `lint-handoff.sh`）。
+3. 交由裁决起草 `<project>-risk-contract.md`（Kettu 环境先核对三方四元组已由维护者指定，再按 `kettu-dispatch.md` 场景 A1 新建本对话专属 `arbiter: <project>` 并在回调后创建右侧看板；CLI 环境按 `handoff-templates.md` 输出双代码块；小型脚本不设裁决时由本会话直接按 `risk-contract-template.md` 起草并跑 `lint-handoff.sh`）。
 
 ### 路径 A1-存量项目首次接入：先测干净基线定全局契约，再改第一行代码
 
@@ -62,7 +62,7 @@ description: >-
 
 1. 读取 [`review-handoff.md`](./references/review-handoff.md)、[`prompt-templates.md`](./references/prompt-templates.md)（`rc-review` / `rc-signoff` / `simplify`）及 [`sandbox-and-gates.md`](./references/sandbox-and-gates.md) 匹配技术栈小节，采集紧凑冻结指纹落盘 `<abs-prompt-path>`，运行 `lint-handoff.sh` 确保 `fail=0`。
 2. **执行宿主自适应交接**：
-   - **Kettu 环境**：按 `kettu-dispatch.md` 第 2.2 节自动调用 `start_session(mode="read-only")` 拉起评审子会话 → 回调后自动拷回 `/tmp` 报告、`archive_session` 归档评审窗口、调用 Kettu `send_message` 转交 `arbiter: <project>` → 裁决回调后 `update_artifact`（优先用 `edits` 增量替换）刷新右侧看板请维护者确认；
+   - **Kettu 环境**：按 `kettu-dispatch.md` 第 2.2 节以本对话已确认的评审方四元组调用 `start_session` 拉起评审子会话 → 回调后自动拷回 `/tmp` 报告、调用 `mark_session_read`（保留评审窗口在左侧栏不自动归档）、转交本对话专属的 `arbiter: <project>`（若新开主对话尚未建裁决子会话则此时 `start_session` 新建）→ 裁决回调后 `update_artifact`（优先用 `edits` 增量替换）刷新右侧看板请维护者确认；
    - **通用 CLI 环境**：按 `handoff-templates.md` 第 2 节在回复末尾输出单行评审启动指令块。
 
 ---

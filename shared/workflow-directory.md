@@ -70,7 +70,7 @@
 
 ## 2. 固定基线与会话指针
 - 架构蓝图：`<abs-blueprint-path 或存量常规接入无蓝图>`；风险契约：`<abs-risk-contract-path>`
-- Kettu 协同指针（仅 Kettu 环境填写）：常驻裁决子会话 ID `<arbiter_session_id>`（标题 `arbiter: <project>`）；右侧看板 Artifact ID `<artifact_id>`（标题 `board: <project>`）
+- Kettu 协同指针与本对话三方配置（仅 Kettu 环境填写）：所属编写主会话 ID `<main_session_id>`（仅同 ID 恢复时复用下方裁决子会话；新开主对话须重新确认四元组并新建专属子会话）；本对话裁决子会话 ID `<arbiter_session_id>`（标题 `arbiter: <project>`）；右侧看板 Artifact ID `<artifact_id>`（标题 `board: <project>`）；本对话已确认四元组（编写 / 评审 / 裁决各自的 `agent / model / effort / mode`）
 - 不可削弱的 `M`/`R` 核心不变量（禁收录 `X` 类）：<精炼要点>
 
 ## 3. 本阶段增量实测事实与避坑记录
@@ -84,7 +84,7 @@
 ### 2.3 触发刷新与 `/compact` 恢复时机
 
 - **里程碑自动刷新**：编写端在完成首版实现、每轮按单修复、冻结送审、发版预打包时刷新 `<project>-builder-handoff.md`；裁决端在定稿契约、确认每份裁决单、完成流程 D 复盘时直接更新 `<project>-risk-contract.md`（头部进度指针与末尾三张台账）。
-- **上下文不足随时存档**：维护者在任何时刻提出“上下文不足 / 总结存档 / 准备 `/compact`”时，编写端刷入 `<project>-builder-handoff.md`（立项未写码期刷入 `<project>-blueprint.md`），裁决端将未决脉络刷入 `<project>-risk-contract.md`；在 Kettu 环境中给出单句重连提示（自动凭 `list_sessions` 与 `list_artifacts` 找回子会话与看板），在通用 CLI 环境中按 [`handoff-templates.md`](./handoff-templates.md) 第 4 节输出恢复代码块。
+- **上下文不足随时存档**：维护者在任何时刻提出“上下文不足 / 总结存档 / 准备 `/compact`”时，编写端刷入 `<project>-builder-handoff.md`（立项未写码期刷入 `<project>-blueprint.md`），裁决端将未决脉络刷入 `<project>-risk-contract.md`；在 Kettu 环境中给出单句重连提示（同一主对话凭匹配的 `main_session_id` 直接接回专属裁决子会话与右侧看板，新开主对话则自动隔离新建专属子会话），在通用 CLI 环境中按 [`handoff-templates.md`](./handoff-templates.md) 第 4 节输出恢复代码块。
 
 ---
 

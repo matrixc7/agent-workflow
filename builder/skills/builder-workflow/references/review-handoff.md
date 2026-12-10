@@ -50,5 +50,5 @@
    bash ~/agent-workflow/shared/scripts/lint-handoff.sh <abs-prompt-path>
    ```
 3. 刷新 `<project>-builder-handoff.md` 记录已冻结送审状态，并按当前宿主环境执行交接（裁决确认前勿改动仓库）：
-   - **Kettu 环境（存在 `kettu` MCP）**：按 `~/agent-workflow/shared/kettu-dispatch.md` 第 2.2 节调用 `start_session(mode="read-only")` 拉起异构评审子会话并结束回合；回调唤醒后拷回 `/tmp/` 报告（如有）、立即 `archive_session` 归档该评审窗口、调用 Kettu `send_message` 转交 `arbiter: <project>`，待裁决回调后调用 `update_artifact`（优先 `edits` 局部增量替换）刷新右侧看板请维护者确认。
+   - **Kettu 环境（存在 `kettu` MCP）**：按 `~/agent-workflow/shared/kettu-dispatch.md` 第 2.2 节以本对话已确认的评审方四元组调用 `start_session` 拉起评审子会话并结束回合；回调唤醒后拷回 `/tmp/` 报告（如有）、调用 `mark_session_read`（保留评审窗口在左侧栏不自动归档）、转交本对话专属的 `arbiter: <project>`，待裁决回调后调用 `update_artifact`（优先 `edits` 局部增量替换）刷新右侧看板请维护者确认。
    - **通用 CLI 环境（无 `kettu` MCP）**：向维护者回复提示词链接、紧凑冻结简报，并按 `~/agent-workflow/shared/handoff-templates.md` 第 2 节输出供粘贴至**新建评审会话**的单行启动代码块。

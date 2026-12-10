@@ -1,6 +1,6 @@
 # Kettu 桌面端单窗口落地指南：从新项目到存量工程实操
 
-> 当你在 **Kettu 桌面端**中运行本工作流时，Agent 会自动检测到 `kettu` MCP 服务并加载 [`kettu-dispatch.md`](../shared/kettu-dispatch.md)：你全程只需在 **1 个编写主会话窗口**中对话，跨会话只读评审、异构裁决分诊、`/tmp` 报告回收、一次性评审窗口归档以及右侧栏看板更新全部在后台自动完成。本文面向零基础使用者拆解本机准备、界面设置、新项目落地与存量项目引入风险契约的每一个物理细节。
+> 当你在 **Kettu 桌面端**中运行本工作流时，Agent 会自动检测到 `kettu` MCP 服务并加载 [`kettu-dispatch.md`](../shared/kettu-dispatch.md)：你全程只需在 **1 个编写主会话窗口**中对话，并在开局显式指定三方的“宿主工具 / 模型 / 思考强度 / 工具权限”；隶属当前对话的只读评审、裁决分诊、`/tmp` 报告回收以及右侧栏看板更新全部在后台自动完成（所有子会话均保留在左侧栏不自动归档）。本文面向零基础使用者拆解本机准备、界面设置、新项目落地与存量项目引入风险契约的每一个物理细节。
 
 ---
 
@@ -17,15 +17,15 @@
 2. **把目标仓库作为 Kettu 左侧栏的独立 Project 打开**：
    - **底层原因**：Kettu 的**右侧栏 Artifact 看板**、**`project` 级持久化记忆**、工作区 `AGENTS.md` 自动加载，以及 `start_session` 子会话默认继承的工作目录，全部绑定在当前会话所属的 Kettu Project 上。
    - 若是**全新项目**，不要在主目录 Project 里直接开聊：先在终端执行 `mkdir -p ~/my-tool && git -C ~/my-tool init -b main`，在 Kettu 左侧栏将该目录添加为独立 Project，再在它下面新建主会话。
-3. **将编写主会话的权限模式（Mode）设为 `auto`（或 Full access）**：
-   - **底层原因**：主会话在后台拉起 `arbiter: <project>` 子会话时省略了 `mode` 参数以继承主会话权限。若主会话处于每步需手动点击卡片批准的保守模式，裁决子会话在后台写 `.workflow/` 或跑 [`lint-handoff.sh`](../shared/scripts/lint-handoff.sh) 时会静默停在左侧栏它自己的窗口里等待点击批准。
-   - 主会话开启自动执行权限后，后台裁决才能无人值守跑完自动回调；而评审子会话因为显式硬传了 `mode: "read-only"`，依然由宿主层强制锁死只读，不会误改业务代码。
+3. **设好编写主会话顶部配置，并在启动工作流时主动提供评审与裁决的四元组**：
+   - **四元组要素**：每个角色均需明确 **宿主工具（`agent`）/ 模型（`model`）/ 思考强度（`effort`）/ 工具权限（`mode`）**（编写方直接在当前窗口顶部栏选定，建议开启 `auto` 或 `Full access`，以便选择“继承主会话权限”的裁决子会话在后台写 `.workflow/` 或跑 [`lint-handoff.sh`](../shared/scripts/lint-handoff.sh) 时不卡在审批卡片上；评审方优先选支持硬件 `read-only` 的宿主）。
+   - **极简防漏机制**：若你在进入工作流时未提供或漏写了某项配置，主会话不会自作主张替你盲选模型，而是发 4 行极简短句提示你补齐后再派发。
 
 ```mermaid
 flowchart LR
     U["维护者 (仅在主窗口对话)"] <--> B["编写主会话 (builder-workflow)"]
-    B -->|"start_session (mode=read-only) + 跑完自动 archive_session"| R["评审子会话 (review: <version>-<rc> (<project>))"]
-    B <-->|"start_session / send_message 长期复用"| A["裁决子会话 (arbiter: <project>)"]
+    B -->|"start_session (按指定四元组，跑完保留不自动归档)"| R["评审子会话 (review: <version>-<rc> (<project>))"]
+    B <-->|"start_session / send_message (本主对话专属复用)"| A["裁决子会话 (arbiter: <project>)"]
     B -->|"create_artifact / update_artifact (edits) + read_comments"| K["右侧栏单活看板 (board: <project>)"]
 ```
 
@@ -34,15 +34,15 @@ flowchart LR
 ## 2. 场景一：全新项目从 0 到 `v0.1.0` 发版的具体落地
 
 1. **多轮只读探索**：在 Kettu 目标项目下新建 1 个 Antigravity 主会话（权限 `auto`），发出初步想法并注明“先做只读取证和方案推敲，不要写业务代码”；来回探讨摸清底层事实并砍掉臃肿设计。
-2. **一句话触发立项与契约起草**：
+2. **一句话触发立项、指定四元组与契约起草**：
    ```text
-   方案定了。请按 builder-workflow 进入立项（目标版本 v0.1.0；评审固定用 Codex 的 gpt-6.2-sol，裁决固定用 claude-opus-5-5，记入项目记忆）。
+   方案定了。请按 builder-workflow 进入 v0.1.0 立项（评审用 codex / gpt-6.2-sol / high / read-only；裁决用 antigravity / claude-opus-5-5 / high / 继承主会话权限）。
    ```
-   - **后台自动发生的 4 件事**：① 在仓内建好 `.workflow/{rc,archive}`、`AGENTS.md`（写入 `.git/info/exclude`，`git status` 保持全空）与 `<project>-blueprint.md`；② 调用 `remember(layer="project")` 存入模型绑定与环境事实；③ 左侧栏自动拉起 `arbiter: <project>` 起草 `<project>-risk-contract.md`（`草案`）并跑通 `lint-handoff.sh`；④ 裁决回调后，**右侧栏自动弹出《`board: <project>`》看板**展示契约草案与推荐项。
+   - **后台自动发生的 4 件事**：① 在仓内建好 `.workflow/{rc,archive}`、`AGENTS.md`（写入 `.git/info/exclude`，`git status` 保持全空）与 `<project>-blueprint.md`；② 记录当前主对话 `main_session_id` 与三方四元组至 `<project>-builder-handoff.md`；③ 左侧栏自动新建本对话专属的 `arbiter: <project>` 起草 `<project>-risk-contract.md`（`草案`）并跑通 `lint-handoff.sh`；④ 裁决回调后，**右侧栏自动弹出《`board: <project>`》看板**展示契约草案与推荐项。
 3. **确认契约并原地编码**：查看右侧栏看板（可直接在文字上划词留批注），在主窗口回复 `按推荐确认，开始实现 v0.1.0`。主会话通知裁决定稿契约后，在当前窗口写完代码并在 `/tmp` 沙盒跑通本地测试、运行 [`defense-metrics.sh`](../shared/scripts/defense-metrics.sh) 写入基线。
-4. **一键跑完“只读评审 → 归档清理 → 裁决分诊”两跳**：你在终端试用核心命令满意后，在主窗口发送 `开始 rc1 评审`。主会话自动完成：
-   - 采集紧凑冻结指纹生成 `rc1-prompt.md` → 拉起 `mode: "read-only"` 评审子会话（`review: v0.1.0-rc1 (<project>)`）；
-   - 评审在 `/tmp` 沙盒实测完回调 → 主会话自动拷回 `/tmp/` 报告（如有）、**立即调用 `archive_session` 归档关掉该评审窗口**、不自行分诊直接 `send_message` 转交 `arbiter: <project>`；
+4. **一键跑完“只读评审 → 裁决分诊”两跳（评审窗口保留不归档）**：你在终端试用核心命令满意后，在主窗口发送 `开始 rc1 评审`。主会话自动完成：
+   - 采集紧凑冻结指纹生成 `rc1-prompt.md` → 按已确认四元组拉起评审子会话（`review: v0.1.0-rc1 (<project>)`）；
+   - 评审在 `/tmp` 沙盒实测完回调 → 主会话自动拷回 `/tmp/` 报告（如有）、清除未读角标并**将该评审会话原样保留在左侧栏供你随时查阅**、不自行分诊直接 `send_message` 转交本对话专属的 `arbiter: <project>`；
    - 裁决验零漂移、过滤掉 `X` 类极端脑洞写出 `rc1-decision.md`（`待确认`）回调 → **右侧栏看板自动翻新为 `rc1` 分诊表**等待你拍板。
 5. **原地修复放行与发版复盘**：
    - 若为 `HOLD`：回复 `按推荐确认`，主会话保留完整编码记忆原地最小修复并自动跑 `rc2` 复签；
@@ -68,9 +68,9 @@ flowchart LR
    ```text
    这是已发到 v1.2.0 的存量项目，下一版 v1.3.0 我想做 XX。请先只读摸清相关老代码结构，并跑一次当前干净基线的 defense-metrics.sh，不要改代码，我们先敲定 v1.3.0 范围与明确不做边界。
    ```
-2. **零侵入初始化并拉起裁决起草全局契约**：聊定边界后发送：
+2. **零侵入初始化并拉起裁决起草全局契约**：聊定边界后发送（顺带指定评审与裁决四元组）：
    ```text
-   方案定了。这是存量项目首次接入 builder-workflow，请初始化 .workflow/（保留原仓 AGENTS.md 不动，用 .agents/rules/agent-workflow.md 本地忽略并存），并拉起裁决会话结合本仓现有 README/构建清单、v1.2.0 实测度量基线以及刚才敲定的 v1.3.0 不做边界，起草首份全局风险契约。
+   方案定了。这是存量项目首次接入 builder-workflow（评审用 codex / gpt-6.2-sol / high / read-only；裁决用 antigravity / claude-opus-5-5 / high / 继承主会话权限），请初始化 .workflow/（保留原仓 AGENTS.md 不动，用 .agents/rules/agent-workflow.md 本地忽略并存），并拉起裁决会话结合本仓现有 README/构建清单、v1.2.0 实测度量基线以及刚才敲定的 v1.3.0 不做边界，起草首份全局风险契约。
    ```
 3. **右侧看板拍板定稿 → 开始改码**：审阅右侧栏弹出的契约草案（补充任何历史已知不修项），回复 `按推荐确认，开始写 v1.3.0`。契约定稿后主会话才开始改业务代码，后续 `rc1` 自动按 `v1.2.0..当前工作树` 做增量只读评审。
 
@@ -82,7 +82,11 @@ flowchart LR
 
 ---
 
-## 4. 主会话上下文节流、`/compact` 与重启 Kettu 后的无损重连
+## 4. 主会话上下文节流、新开对话隔离与 `/compact` 重连
 
 - **日常自动节流（无需拆分独立编写子会话）**：编写主会话保持唯一亲手写码人身份以确保试用微调与 `rc2` 修复时的第一作者记忆连续，同时通过三项规则剥离过程噪音——大范围只读源码检索优先下沉给宿主内置同回合只读 subagent（仅回传 `[file:line]` 事实摘要）、`/tmp` 沙盒编译测试将完整日志落临时文件（对话仅回显报错与计数摘要）、右侧看板演进优先走 `update_artifact(edits=[...])` 局部增量替换。
-- **`/compact` 与跨重启恢复**：`.workflow/<project>-builder-handoff.md` 中持久保存了常驻裁决子会话 ID（标题 `arbiter: <project>`）与右侧看板 `artifact_id`（标题 `board: <project>`）。上下文偏高时说一句 `刷新 builder-handoff 准备压缩` 后执行 `/compact`（或重启 Kettu 新开主会话），首句只需发送 `读取 .workflow/<project>-builder-handoff.md 继续推进`，主会话即会自动通过 `list_sessions` 与 `list_artifacts` 重新接回原裁决子会话与右侧看板。
+- **新开主对话严格隔离 vs. 同主对话 `/compact` 重连**：
+  - `.workflow/<project>-builder-handoff.md` 同时记录了当前编写主会话 `main_session_id`、本对话专属裁决子会话 `arbiter_session_id`（标题 `arbiter: <project>`）与右侧看板 `artifact_id`（标题 `board: <project>`）。
+  - **在同一个主对话内**执行 `/compact`（或重启 Kettu 后仍在原主对话继续输入 `读取 .workflow/<project>-builder-handoff.md 继续推进`）时，因 `main_session_id` 一致，主会话会自动接回原专属裁决子会话与右侧看板。
+  - **当你在项目中新开一个主对话**时，因 `main_session_id` 已变，新主对话**绝不会跨对话串用旧对话名下的裁决子会话**，而是重新确认本对话三方四元组，并新建全部隶属于当前新对话的 `arbiter: <project>` 与 `review: <version>-<rc> (<project>)` 子会话（项目级活契约仍从磁盘 `.workflow/<project>-risk-contract.md` 无缝继承）。
+- **子会话保留与 8 会话上限兜底**：所有评审与裁决子会话跑完后均保留在左侧栏不自动归档；若你在**同一个**主对话内连续跨多版本迭代、累计未归档子会话达到 Kettu 单父会话 `8` 个硬上限时，主会话会提示你手动归档部分旧轮次会话或开启新主对话。
