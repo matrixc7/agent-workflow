@@ -1,6 +1,6 @@
 # 评审提示词原型骨架（两主一辅 · 跨语言通用）
 
-> 本文件隶属于 `builder-workflow` 技能，提供纯语言无关的评审提示词骨架：**`rc-review`**（`rc1` 首审）、**`rc-signoff`**（`rc2`/`rc3` 复签）与可选的 **`simplify`**（静态瘦身盘点）。`/tmp` 沙盒脚本与分层门禁命令从同目录 [`sandbox-and-gates.md`](./sandbox-and-gates.md) 按目标仓库实际语言选取嵌入。
+> 本文件隶属于 `builder-workflow` 技能，存放高频使用的二值放行评审提示词骨架：**`rc-review`**（常规 `rc1` 首审与 `S3` 单阶净空 `c<1..3>-rc1` 首审）与 **`rc-signoff`**（常规 `rc2`/`rc3` 复签与 `c<1..3>-rc2..3` 复签）。非放行类的定靶盘点（日常 **`simplify`** 与重度单层专扫 **`simplify-l1 / l2 / l3`**）独立存放于 `~/agent-workflow/shared/simplify-and-anti-rot.md`，日常功能迭代无需加载。`/tmp` 沙盒脚本与分层门禁命令从同目录 [`sandbox-and-gates.md`](./sandbox-and-gates.md) 按目标仓库实际语言选取嵌入。
 >
 > 落盘前必须将所有尖括号占位符替换为真实只读输出，严禁保留占位符或虚构数据；正文保持平稳客观陈述语气，零中文全角感叹号（`U+FF01`）。
 
@@ -53,9 +53,9 @@
 
 1. **二值放行结论**：`PASS` 或 `HOLD`。仅 M/R 类 `P0`/`P1` 与机械门禁失败可导致 `HOLD`；`P2` 不阻断放行；`X`/`D` 不阻断放行（现实性 M/R/X/D 定义见 `<abs-workflow-home>/shared/realism-and-disposition.md`）。每条发现标明严重度、现实性、触发条件、`[file:line]` 与最小修法；`P2` 与观察项各最多 5 条。
 2. **专项核验与门禁实录简表**（命令、退出码、关键计数与未验证边界声明），以及**一行评审前后冻结指纹零漂移确认**。
-3. **回合收工输出（按宿主环境自适应）**：
-   - 若作为 **Kettu 自动派发的只读子会话**运行（严禁再调用 `start_session`）：直接给出报告实际落盘路径（`<abs-report-path>` 或 `/tmp/<report-file-name>`）、`PASS / HOLD` 结论与计数摘要结束回合，主会话会自动回收并转交裁决。
-   - 若在**独立 CLI 窗口**手动运行：在聊天回复末尾附上转交代码块（报告暂存 `/tmp/` 时先附一行 `cp` 命令）：
+3. **回合收工输出**（编写落盘提示词时按当前宿主环境**二选一保留**，删去另一分支）：
+   - 【Kettu 只读子会话保留】严禁再调用 `start_session`；直接给出报告实际落盘路径（`<abs-report-path>` 或 `/tmp/<report-file-name>`）、`PASS / HOLD` 结论与计数摘要结束回合，主会话会自动回收并转交裁决。
+   - 【独立 CLI 窗口保留】在聊天回复末尾附上转交代码块（报告暂存 `/tmp/` 时先附一行 `cp` 命令）：
      `<project> <version>-rc1 评审报告已落盘于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核评审期间零漂移，随后按 arbiter-workflow 流程 B 分诊并生成裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验通过后请我确认）。`
 ```
 
@@ -104,18 +104,14 @@
 
 1. **二值放行结论**：`PASS` 或 `HOLD`（仅 M/R 类 `P0`/`P1` 与机械门禁失败可导致 `HOLD`；`P2` 不阻断放行；`X`/`D` 不阻断放行）。
 2. **逐项销账实测记录、门禁结果简表，以及一行评审前后冻结指纹零漂移确认**。
-3. **回合收工输出（按宿主环境自适应）**：
-   - **Kettu 只读子会话**：直接返回报告实际保存路径、`PASS / HOLD` 结论与计数摘要结束回合。
-   - **独立 CLI 窗口**：在回复末尾输出转交代码块：
+3. **回合收工输出**（编写落盘提示词时按当前宿主环境**二选一保留**，删去另一分支）：
+   - 【Kettu 只读子会话保留】直接返回报告实际保存路径、`PASS / HOLD` 结论与计数摘要结束回合。
+   - 【独立 CLI 窗口保留】在回复末尾输出转交代码块：
      `<project> <version>-<rc> 评审报告已落盘于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核评审期间零漂移，随后按 arbiter-workflow 流程 B 分诊并生成裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验通过后请我确认）。`
 ```
 
 ---
 
-## C. `simplify`（可选：静态复杂度与瘦身盘点，非放行签核）
+## C. `simplify` 与 `simplify-l<1|2|3>`（按需延迟加载专篇）
 
-文件名固定用 `<project>-<version>-simplify-{prompt,report,decision}.md`（不占 `rc1..rc3` 额度），沿用上方只读红线与紧凑冻结指纹，但将核验与报告改为以下三点：
-
-- **定位声明**：显式写明“本次为静态架构与复杂度盘点，不是发版放行签核（无 PASS/HOLD 结论），不授权修改仓库文件或削弱已有 M/R 安全不变量”。
-- **三类强制输出**：**`A` 类**（保持现有契约的内部精简，注明 `[file:line]`、省掉的重复工作与继续承担不变量的路径）、**`B` 类**（需维护者拍板的范围或行为取舍）、**`C` 类**（不可为减行数而误删的核心安全保护）。
-- **收工输出**：给出由低风险到高风险的建议批次顺序，并输出转交裁决会话按流程 C 审定分批瘦身计划的交接代码块。
+当执行 `S1 / S2` 轨道一轻量保养（`<project>-<version>-simplify-prompt.md`）或 `S3` 轨道二三阶深度净空（单层定靶 `<project>-<version>-simplify-l<1|2|3>-prompt.md` 与单阶放行 `<project>-<version>-c<1|2|3>-rc<1..3>-prompt.md`）时，请直接读取 `~/agent-workflow/shared/simplify-and-anti-rot.md` 第 3、4 节的完整提示词骨架与专项核验要求。

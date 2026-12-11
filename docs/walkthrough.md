@@ -1,6 +1,6 @@
 # 落地操作手册：一个项目从前期探索到版本发布的每一步
 
-> 本手册按通用跨窗口流程拆解四方比例防御的每一步（若你在 **Kettu 桌面端**中使用，同一套技能会自动升级为“单主窗口对话 + 后台自动拉起只读评审与裁决 + 右侧看板拍板”，零手工复制粘贴，专篇说明与存量项目实操见 [`kettu.md`](./kettu.md)）。示例项目为虚构的 `memo-vault`：一个 Linux 本地 SQLite 加密快照 CLI，密钥存系统钥匙串。
+> 本手册按通用跨窗口流程拆解四方比例防御的每一步（若你在 **Kettu 桌面端**中使用，同一套技能会自动升级为“单主窗口对话 + 后台自动调度本对话专属评审与裁决 + 零上下文本地 HTML 进度看板”，零手工复制粘贴，专篇说明与存量项目实操见 [`kettu.md`](./kettu.md)）。示例项目为虚构的 `memo-vault`：一个 Linux 本地 SQLite 加密快照 CLI，密钥存系统钥匙串。
 >
 > 约定：业务仓库为 `~/memo-vault`；所有过程文档均冠以 `memo-vault-` 前缀（版本号统一带 `v`，候选轮次为 `rc1`～`rc3`）存放在被 `.git/info/exclude` 忽略的 `~/memo-vault/.workflow/` 下。目录规范见 [`workflow-directory.md`](../shared/workflow-directory.md)，跨角色交接短句模板见 [`handoff-templates.md`](../shared/handoff-templates.md)。
 
@@ -16,19 +16,19 @@ cp -r ~/agent-workflow/builder/skills/* ~/.gemini/config/skills/
 cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 ```
 
-你需要三类会话，开局前先为三方明确选定各自的**宿主工具、模型、思考强度与工具权限**（建议优先搭配不同模型家族，裁决与评审避免使用同一模型）：
+你需要三类会话，开局前先为三方明确选定各自的**宿主工具、模型、思考强度（及选填的工具权限，如 `pi` 等无权限管理档位的宿主可省略）**，建议优先搭配不同模型家族，裁决与评审避免使用同一模型：
 
-| 会话 | 工具与模型（示例） | 生命周期与维护的顶层文档 |
+| 会话 | 工具与配置（示范） | 生命周期与维护的顶层文档 |
 | --- | --- | --- |
-| `builder: memo-vault` | Antigravity（主力编码模型） | 长期复用；维护静态蓝图 `memo-vault-blueprint.md` 与动态台账 `memo-vault-builder-handoff.md` |
-| `arbiter: memo-vault` | Claude Code 或独立窗口（异构推理模型） | 本对话周期内复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
-| `review: v0.1.0-rc<N> (memo-vault)` | Codex CLI 或另一独立窗口（异构审查模型，只读权限） | **每个 `rc<N>` 候选轮次新开**，零配置，只写当轮 `*-report.md` |
+| `builder: memo-vault` | Antigravity（如 `gemini-4-neon / xhigh / Full access`） | 长期复用；维护静态蓝图 `memo-vault-blueprint.md` 与动态台账 `memo-vault-builder-handoff.md` |
+| `arbiter: memo-vault` | Pi 或独立窗口（如 `zai-glm-5-3 / max`） | 本对话周期内复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
+| `review: v0.1.0-rc<N> (memo-vault)` | Codex 或另一独立窗口（如 `gpt-6-astra / high / agent`） | **每个 `rc<N>`（或 `simplify`）轮次新开**，零配置，只写当轮 `*-report.md` |
 
 ---
 
 ## 第二部分：立项（多轮探索取证 → 固化蓝图 → 定稿风险契约）
 
-> *存量工程提示*：若向已有存量代码仓首次接入本工作流，无需虚造全仓蓝图——在修改新版本第一行业务代码前，先在干净基线运行 `defense-metrics.sh` 并交由裁决逆向盘点既有承诺与实测棘轮起点定稿首份全局风险契约即可（完整步骤见 [`integration.md`](./integration.md) 第 2.2 节场景三或 [`kettu.md`](./kettu.md) 第 3 节）。
+> *存量工程提示*：若向已有存量代码仓首次接入本工作流，在修改第一行业务代码前先跑 `defense-metrics.sh` 与主干抽检初诊分流——**`S2 健康存量`**直接逆向盘点定稿全局风险契约后进功能开发（无需虚造全仓蓝图）；**`S3 重度防御化 / 结构腐化存量`**先定稿止血版契约，按 [`simplify-and-anti-rot.md`](../shared/simplify-and-anti-rot.md) 串行跑通 `C1 → C2 → C3`（每阶均须经评审与裁决拿到 `PASS`）净空底座后再开发新功能（完整步骤见 [`integration.md`](./integration.md) 第 2.2 节场景三或 [`kettu.md`](./kettu.md) 第 3 节）。
 
 ### 步骤 1｜阶段 A0：多轮只读取证与方案推敲（不急于建仓写码）
 
@@ -122,10 +122,11 @@ cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 ~/memo-vault/
 ├── src/ … README.md docs/                           业务代码与公开文档（进入 Git 提交）
 ├── AGENTS.md                                        工作区守则副本（由 .git/info/exclude 忽略）
-└── .workflow/                                       过程文档（顶层仅 3 份文件，由 .git/info/exclude 忽略）
+└── .workflow/                                       过程文档（顶层 3 份 Markdown 真源 + 离线静态看板，由 .git/info/exclude 忽略）
     ├── memo-vault-blueprint.md                      静态架构与实测取证基线（编写整理）
     ├── memo-vault-risk-contract.md                  唯一活风险契约（裁决维护：含进度、观察账、已接受风险与待办）
     ├── memo-vault-builder-handoff.md                编写端动态工作树与 /compact 恢复台账（编写维护）
+    ├── memo-vault-board.html                        零上下文本地静态进度看板（由 render-board.sh 自动派生）
     ├── rc/
     │   ├── memo-vault-v0.1.0-rc1-prompt.md          首轮候选评审提示词（rc-review）
     │   ├── memo-vault-v0.1.0-rc1-report.md          首轮候选评审报告（HOLD）

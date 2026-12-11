@@ -5,7 +5,7 @@
 #   - 按文件名或 subtype 自动识别文档种类：
 #     * contract : 文件名为 *risk-contract*.md，或 subtype=contract
 #     * decision : 文件名为 *-decision.md，或 subtype=decision
-#     * prompt   : 文件名为 *-prompt.md，subtype ∈ rc-review | rc-signoff | simplify（若省略则按 *-rc1- / *-rc2..3- / *-simplify- 自动推断；向后兼容旧原型名）
+#     * prompt   : 文件名为 *-prompt.md，subtype ∈ rc-review | rc-signoff | simplify（若省略则按 *-[c1..3-]rc1- / *-[c1..3-]rc2..3- / *-simplify[-l1..3]- 自动推断；向后兼容旧原型名）
 # 退出码：
 #   0 = 通过（可能含 WARN，须人工逐条核实每条 WARN 是否有契约依据）
 #   1 = 存在 FAIL，必须修改文档后重跑
@@ -21,6 +21,7 @@ fi
 
 python3 - "$DOC" "$SUB" <<'PY'
 import os
+import pwd
 import re
 import sys
 
@@ -50,7 +51,7 @@ else:
     kind = "prompt"
     if sub in PROMPT_ARCHS:
         arch = sub
-    elif base.endswith("-simplify-prompt.md"):
+    elif re.search(r"-simplify(?:-l[123])?-prompt\.md$", base):
         arch = "simplify"
     elif re.search(r"-rc1-prompt\.md$", base):
         arch = "rc-review"
@@ -98,6 +99,15 @@ if "\uff01" in text:
 
 HOME_RE = re.compile(r"/(?:home|Users)/([A-Za-z0-9._-]+)/")
 ALLOWED_USERS = {"<user>", "<you>", "user", "ubuntu", "alice", "bob"}
+# .workflow/ 交接文档为本机 git-ignored 内部过程文件，规程要求展开本机真实绝对路径；
+# 放行当前宿主机操作者自身主目录用户名，仍严格拦截外部他人个人路径与真实邮箱。
+for candidate_path in (os.path.expanduser("~") + "/", os.path.abspath(path), os.path.realpath(path)):
+    for hm in HOME_RE.finditer(candidate_path):
+        ALLOWED_USERS.add(hm.group(1))
+try:
+    ALLOWED_USERS.add(pwd.getpwuid(os.getuid()).pw_name)
+except Exception:
+    pass
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 ALLOWED_DOMAINS = {"example.com", "example.org", "example.net"}
 
@@ -105,7 +115,7 @@ for lineno, line in enumerate(lines, 1):
     for m in HOME_RE.finditer(line):
         uname = m.group(1)
         if uname not in ALLOWED_USERS:
-            say_fail(f"疑似宿主机个人路径 '/{uname}/'（行 {lineno}），请脱敏或改用占位符。")
+            say_fail(f"疑似非本机操作目录的个人路径 '/{uname}/'（行 {lineno}），请脱敏或改用占位符。")
     for m in EMAIL_RE.finditer(line):
         dom = m.group(1).lower()
         if dom not in ALLOWED_DOMAINS:
@@ -123,7 +133,7 @@ PLACEHOLDER_RE = re.compile(
     r"|[0-9]+(?:\.[0-9]+|-[0-9]+)?"
     r"|[^>\n]*[\u4e00-\u9fff][^>\n]*"
     r")>"
-    r"|(?<![A-Za-z0-9_])(?:rc|r)<N(?:\+1)?>"
+    r"|(?<![A-Za-z0-9_])(?:rc|r|c|C|l|L)<[Nn](?:\+1)?>"
     r"|(?<![A-Za-z0-9_])<(?:N|N\+1|K|M|U|B|N\+M)>"
     r"|\b(?:TODO|TBD)\b"
 )
@@ -171,8 +181,9 @@ elif kind == "decision":
     elif re.search(r"状态：\s*待确认", text):
         say_warn("当前裁决单状态为“待确认”；维护者确认后请改为“已确认”再交编写会话执行。")
 
+    is_simplify_decision = bool(re.search(r"-simplify(?:-l[123])?-decision\.md$", base))
     is_pass = bool(re.search(r"裁决结论：\s*`?PASS`?", text))
-    if not is_pass:
+    if not is_pass and not is_simplify_decision:
         for req in ("现实性", "改动上限"):
             if req not in text:
                 say_fail(f"非 PASS 裁决单缺少“{req}”约束。")

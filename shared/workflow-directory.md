@@ -1,6 +1,6 @@
 # `.workflow/` 过程目录规范、文档标准骨架与初始化清单
 
-> 架构蓝图、风险契约、编写交接台账以及各发布候选轮次的评审提示词、报告与裁决单应随业务仓库一起存放，但不进入 Git 提交历史。本规范将它们统一放入受审仓库内的 `.workflow/` 目录，统一冠以 `<project>-` 前缀，并连同未跟踪的工作区守则副本一起通过 `.git/info/exclude` 本地忽略。
+> 过程文档统一冠以 `<project>-` 前缀存放于业务仓库内的 `.workflow/` 目录，并连同未跟踪的工作区守则副本通过 `.git/info/exclude` 本地忽略，不进入 Git 提交历史。
 
 ## 1. 极简目录结构（顶层仅 3 份常驻文档）
 
@@ -13,23 +13,26 @@
     ├── <project>-blueprint.md                     静态架构基线与实测取证记录（新项目与大架构重构必建；存量常规迭代按需可选）
     ├── <project>-risk-contract.md                 风险契约与全局台账（裁决维护的唯一活文档：含进度指针、机制观察账、已接受风险与非阻断待办）
     ├── <project>-builder-handoff.md               编写端动态工作树与 /compact 检查点台账（编写维护；裁决只读）
-    ├── rc/                                        发布候选三件套（rc1..rc3）与可选静态瘦身盘点（simplify）
+    ├── <project>-board.html                       零上下文本地静态进度看板（由 render-board.sh 只读解析上述文档自动生成，按需随时刷新）
+    ├── rc/                                        发布候选三件套（rc1..rc3）与可选三层代码精简及防腐化盘点（simplify）
     │   ├── <project>-v0.1.0-rc1-prompt.md         评审提示词（编写组装；模板见 builder-workflow）
     │   ├── <project>-v0.1.0-rc1-report.md         评审报告（评审唯一允许写入的文件）
     │   └── <project>-v0.1.0-rc1-decision.md       裁决单（裁决写入；模板见 arbiter-workflow）
-    └── archive/                                   历史归档文档，只读保存
+    └── archive/                                   历史归档文档（如复盘移入的已完结待办），只读保存
 ```
 
 两条候选轮次边界约束：
 
 - **`rc<N>` 仅作工作流内部冻结候选标识，不触发 Git 打标签**：迭代与送审期间严禁执行 `git tag v0.1.0-rc1` 等任何 Git 写操作；仅在获得 `PASS` 并完成机械升版后，由维护者在终端亲执打正式版本 Tag（如 `v0.1.0`）。
-- **静态复杂度盘点使用 `simplify` 标识**：不产生放行结论的静态瘦身盘点命名为 `<project>-<version>-simplify-{prompt,report,decision}.md` 放入 `.workflow/rc/`，不占用该版本的 3 次 `rc<N>` 额度。
+- **精简与结构防腐化双轨命名（详见 [`simplify-and-anti-rot.md`](./simplify-and-anti-rot.md)）**：
+  - `S1 / S2` 健康项目的日常单轮轻量盘点命名为 `<project>-<version>-simplify-{prompt,report,decision}.md`（不占 `rc1..rc3` 额度）；
+  - `S3` 重度项目的三阶串行深度净空（`C1 → C2 → C3`）中，每阶单层定靶命名为 `<project>-<version>-simplify-l<1|2|3>-{prompt,report,decision}.md`，本阶施工放行命名为 `<project>-<version>-c<1|2|3>-rc<1..3>-{prompt,report,decision}.md`（每阶必须拿到裁决 `PASS` 冻结新基线后才准启动下一阶）。
 
 ---
 
 ## 2. 编写端两份顶层文档标准骨架与 `/compact` 存档规程
 
-> `<project>-risk-contract.md` 骨架见 `~/agent-workflow/arbiter/skills/arbiter-workflow/references/risk-contract-template.md`；裁决单骨架见同目录 `decision-template.md`；评审提示词骨架见 `~/agent-workflow/builder/skills/builder-workflow/references/prompt-templates.md`。跨角色交接按宿主环境自适应：Kettu 环境读 [`kettu-dispatch.md`](./kettu-dispatch.md)，通用 CLI 环境读 [`handoff-templates.md`](./handoff-templates.md)。
+> `<project>-risk-contract.md` 骨架见 `~/agent-workflow/arbiter/skills/arbiter-workflow/references/risk-contract-template.md`，裁决单骨架见同目录 `decision-template.md`（以上两份仅由裁决会话按需读取，启用独立裁决时编写会话无需读取）；评审提示词骨架见 `~/agent-workflow/builder/skills/builder-workflow/references/prompt-templates.md`。跨角色交接按宿主环境自适应：Kettu 环境读 [`kettu-dispatch.md`](./kettu-dispatch.md)，通用 CLI 环境读 [`handoff-templates.md`](./handoff-templates.md)。
 
 ### 2.1 `<project>-blueprint.md`（立项架构与实测取证基线 · 定稿后保持稳定）
 
@@ -62,6 +65,7 @@
 # <project> 编写端动态交接台账
 
 - 更新时间：<date>
+- 基线状态与轨道：`<S1 全新立项 / S2 健康存量（常规迭代） / S3 重度治理（C1→C2→C3，当前 C1）>`
 - 当前阶段：`<version> 实现中 / <version>-<rc> 待审 / <version>-<rc> 修复中 / <version> 待发布>`
 
 ## 1. 工作树与度量状态
@@ -70,7 +74,7 @@
 
 ## 2. 固定基线与会话指针
 - 架构蓝图：`<abs-blueprint-path 或存量常规接入无蓝图>`；风险契约：`<abs-risk-contract-path>`
-- Kettu 协同指针与本对话三方配置（仅 Kettu 环境填写）：所属编写主会话 ID `<main_session_id>`（仅同 ID 恢复时复用下方裁决子会话；新开主对话须重新确认四元组并新建专属子会话）；本对话裁决子会话 ID `<arbiter_session_id>`（标题 `arbiter: <project>`）；右侧看板 Artifact ID `<artifact_id>`（标题 `board: <project>`）；本对话已确认四元组（编写 / 评审 / 裁决各自的 `agent / model / effort / mode`）
+- Kettu 协同指针与本对话三方配置（仅 Kettu 环境填写）：所属编写主会话 ID `<main_session_id>`（仅同 ID 恢复时复用下方裁决子会话；新开主对话须重新指定配置并新建专属子会话）；本对话裁决子会话 ID `<arbiter_session_id>`（标题 `arbiter: <project>`）；本对话已确认配置（编写 / 评审 / 裁决各自的 `agent / model / effort [ / mode]`）；本地看板路径 `<abs-repo-path>/.workflow/<project>-board.html`
 - 不可削弱的 `M`/`R` 核心不变量（禁收录 `X` 类）：<精炼要点>
 
 ## 3. 本阶段增量实测事实与避坑记录
@@ -83,8 +87,8 @@
 
 ### 2.3 触发刷新与 `/compact` 恢复时机
 
-- **里程碑自动刷新**：编写端在完成首版实现、每轮按单修复、冻结送审、发版预打包时刷新 `<project>-builder-handoff.md`；裁决端在定稿契约、确认每份裁决单、完成流程 D 复盘时直接更新 `<project>-risk-contract.md`（头部进度指针与末尾三张台账）。
-- **上下文不足随时存档**：维护者在任何时刻提出“上下文不足 / 总结存档 / 准备 `/compact`”时，编写端刷入 `<project>-builder-handoff.md`（立项未写码期刷入 `<project>-blueprint.md`），裁决端将未决脉络刷入 `<project>-risk-contract.md`；在 Kettu 环境中给出单句重连提示（同一主对话凭匹配的 `main_session_id` 直接接回专属裁决子会话与右侧看板，新开主对话则自动隔离新建专属子会话），在通用 CLI 环境中按 [`handoff-templates.md`](./handoff-templates.md) 第 4 节输出恢复代码块。
+- **里程碑自动刷新**：编写端在完成首版实现、每轮按单修复、冻结送审、发版预打包时刷新 `<project>-builder-handoff.md`（并可运行 `render-board.sh <abs-repo-path>` 刷新本地 `<project>-board.html` 进度看板）；裁决端在定稿契约、确认每份裁决单、完成流程 D 复盘时直接更新 `<project>-risk-contract.md`（头部进度指针与末尾三张台账）。
+- **上下文不足随时存档**：维护者在任何时刻提出“上下文不足 / 总结存档 / 准备 `/compact`”时，编写端刷入 `<project>-builder-handoff.md`（立项未写码期刷入 `<project>-blueprint.md`），裁决端将未决脉络刷入 `<project>-risk-contract.md`；在 Kettu 环境中给出单句重连提示（同一主对话凭匹配的 `main_session_id` 直接接回专属裁决子会话，新开主对话则自动隔离新建专属子会话），在通用 CLI 环境中按 [`handoff-templates.md`](./handoff-templates.md) 第 4 节输出恢复代码块。
 
 ---
 
@@ -113,8 +117,8 @@
 
 ## 4. 安全须知
 
-- **为什么用 `.git/info/exclude` 而非 `.gitignore`**：`.git/info/exclude` 只在本机生效，不修改任何已跟踪文件、不改变仓库冻结指纹，也不会暴露个人工作流配置。
-- **严禁 `git clean -x` / `git clean -X` / `git clean -fdx`**：`-x` 参数会无视忽略规则删除所有被忽略文件（包括整个 `.workflow/` 与未跟踪规则副本）。清理构建产物时只删除具体目录（如 `target/`）或使用语言自带清理命令。
+- **仅写 `.git/info/exclude`，禁改 `.gitignore`**：保持已跟踪文件与仓库冻结指纹零改动。
+- **严禁 `git clean -x` / `-X` / `-fdx`**：会删除被忽略的整个 `.workflow/` 与本地规则副本；清理构建产物只删具体目录（如 `target/`）或用语言自带清理命令。
 - **备份**：`.workflow/` 不在 Git 历史里，可在每个正式版本发布后归档备份一次：
   ```bash
   tar -czf ~/backups/<project>-workflow-$(date +%Y%m%d).tar.gz -C <abs-repo-path> .workflow
