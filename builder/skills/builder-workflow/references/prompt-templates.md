@@ -1,6 +1,6 @@
-# 评审提示词原型骨架（两主一辅 · 跨语言通用）
+# 评审提示词原型骨架（首审与复签两套通用 · 跨语言适用）
 
-> 本文件隶属于 `builder-workflow` 技能，存放高频使用的二值放行评审提示词骨架：**`rc-review`**（常规 `rc1` 首审与 `S3` 单阶净空 `c<1..3>-rc1` 首审）与 **`rc-signoff`**（常规 `rc2`/`rc3` 复签与 `c<1..3>-rc2..3` 复签）。非放行类的定靶盘点（日常 **`simplify`** 与重度单层专扫 **`simplify-l1 / l2 / l3`**）独立存放于 `~/agent-workflow/shared/simplify-and-anti-rot.md`，日常功能迭代无需加载。`/tmp` 沙盒脚本与分层门禁命令从同目录 [`sandbox-and-gates.md`](./sandbox-and-gates.md) 按目标仓库实际语言选取嵌入。
+> 本文件隶属于 `builder-workflow` 技能，存放全部二值放行评审提示词骨架：**`rc-review`**（常规 `rc1` 首审与 `S3` 单阶净空 `c<1..3>-rc1` 首审）与 **`rc-signoff`**（常规 `rc2`/`rc3` 复签与 `c<1..3>-rc2..3` 复签）。执行 `S3` 单阶净空放行（`*-c<1..3>-rc<1..3>-prompt.md`）时，在第二节专项核验中一并嵌入 `~/agent-workflow/shared/simplify-and-anti-rot.md` 第 3 节的三条阶段净空核验项。`/tmp` 沙盒脚本与分层门禁命令从同目录 [`sandbox-and-gates.md`](./sandbox-and-gates.md) 按目标仓库实际语言选取嵌入。
 >
 > 落盘前必须将所有尖括号占位符替换为真实只读输出，严禁保留占位符或虚构数据；正文保持平稳客观陈述语气，零中文全角感叹号（`U+FF01`）。
 
@@ -109,9 +109,3 @@
    - 【独立 CLI 窗口保留】在回复末尾输出转交代码块：
      `<project> <version>-<rc> 评审报告已落盘于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核评审期间零漂移，随后按 arbiter-workflow 流程 B 分诊并生成裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验通过后请我确认）。`
 ```
-
----
-
-## C. `simplify` 与 `simplify-l<1|2|3>`（按需延迟加载专篇）
-
-当执行 `S1 / S2` 轨道一轻量保养（`<project>-<version>-simplify-prompt.md`）或 `S3` 轨道二三阶深度净空（单层定靶 `<project>-<version>-simplify-l<1|2|3>-prompt.md` 与单阶放行 `<project>-<version>-c<1|2|3>-rc<1..3>-prompt.md`）时，请直接读取 `~/agent-workflow/shared/simplify-and-anti-rot.md` 第 3、4 节的完整提示词骨架与专项核验要求。

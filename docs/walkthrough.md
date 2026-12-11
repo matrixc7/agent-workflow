@@ -1,6 +1,6 @@
 # 落地操作手册：一个项目从前期探索到版本发布的每一步
 
-> 本手册按通用跨窗口流程拆解四方比例防御的每一步（若你在 **Kettu 桌面端**中使用，同一套技能会自动升级为“单主窗口对话 + 后台自动调度本对话专属评审与裁决 + 零上下文本地 HTML 进度看板”，零手工复制粘贴，专篇说明与存量项目实操见 [`kettu.md`](./kettu.md)）。示例项目为虚构的 `memo-vault`：一个 Linux 本地 SQLite 加密快照 CLI，密钥存系统钥匙串。
+> 本手册按通用跨窗口流程拆解四方比例防御的每一步（若你在 **Kettu 桌面端**中使用，同一套技能会自动升级为“单主窗口对话 + 后台自动调度本对话专属评审与裁决 + 40 行内极简 Markdown 进度总览”，零手工复制粘贴，专篇说明与存量项目实操见 [`kettu.md`](./kettu.md)）。示例项目为虚构的 `memo-vault`：一个 Linux 本地 SQLite 加密快照 CLI，密钥存系统钥匙串。
 >
 > 约定：业务仓库为 `~/memo-vault`；所有过程文档均冠以 `memo-vault-` 前缀（版本号统一带 `v`，候选轮次为 `rc1`～`rc3`）存放在被 `.git/info/exclude` 忽略的 `~/memo-vault/.workflow/` 下。目录规范见 [`workflow-directory.md`](../shared/workflow-directory.md)，跨角色交接短句模板见 [`handoff-templates.md`](../shared/handoff-templates.md)。
 
@@ -20,9 +20,9 @@ cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 
 | 会话 | 工具与配置（示范） | 生命周期与维护的顶层文档 |
 | --- | --- | --- |
-| `builder: memo-vault` | Antigravity（如 `gemini-4-neon / xhigh / Full access`） | 长期复用；维护静态蓝图 `memo-vault-blueprint.md` 与动态台账 `memo-vault-builder-handoff.md` |
+| `builder: memo-vault` | Antigravity（如 `gemini-4-neon / xhigh / Full access`） | 长期复用；维护静态蓝图 `memo-vault-blueprint.md`、动态台账 `memo-vault-builder-handoff.md` 与极简进度总览 `memo-vault-progress.md` |
 | `arbiter: memo-vault` | Pi 或独立窗口（如 `zai-glm-5-3 / max`） | 本对话周期内复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
-| `review: v0.1.0-rc<N> (memo-vault)` | Codex 或另一独立窗口（如 `gpt-6-astra / high / agent`） | **每个 `rc<N>`（或 `simplify`）轮次新开**，零配置，只写当轮 `*-report.md` |
+| `review: v0.1.0-rc<N> (memo-vault)` | Codex 或另一独立窗口（如 `gpt-6-astra / high / agent`） | **每个 `rc<N>`（或 `S3` 分阶 `c<1..3>-rc<N>`）放行轮次新开**，零配置，只写当轮 `*-report.md` |
 
 ---
 
@@ -122,11 +122,11 @@ cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 ~/memo-vault/
 ├── src/ … README.md docs/                           业务代码与公开文档（进入 Git 提交）
 ├── AGENTS.md                                        工作区守则副本（由 .git/info/exclude 忽略）
-└── .workflow/                                       过程文档（顶层 3 份 Markdown 真源 + 离线静态看板，由 .git/info/exclude 忽略）
+└── .workflow/                                       过程文档（顶层 3 份交接真源 + 1 份极简进度总览，由 .git/info/exclude 忽略）
     ├── memo-vault-blueprint.md                      静态架构与实测取证基线（编写整理）
     ├── memo-vault-risk-contract.md                  唯一活风险契约（裁决维护：含进度、观察账、已接受风险与待办）
     ├── memo-vault-builder-handoff.md                编写端动态工作树与 /compact 恢复台账（编写维护）
-    ├── memo-vault-board.html                        零上下文本地静态进度看板（由 render-board.sh 自动派生）
+    ├── memo-vault-progress.md                       面向维护者一屏速览的极简进度总览（≤ 40 行，零哈希与 UUID 噪音）
     ├── rc/
     │   ├── memo-vault-v0.1.0-rc1-prompt.md          首轮候选评审提示词（rc-review）
     │   ├── memo-vault-v0.1.0-rc1-report.md          首轮候选评审报告（HOLD）

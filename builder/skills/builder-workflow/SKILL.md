@@ -3,9 +3,9 @@ name: builder-workflow
 description: >-
   Runs the core Builder lifecycle in the four-party proportional-defense
   workflow across any language, auto-adapting between Kettu star-session
-  dispatch (with zero-context local HTML board) and generic CLI handoffs: guides
-  entry baseline triage (S1 greenfield / S2 healthy brownfield / S3 heavily
-  rotted brownfield) and risk contract onboarding (Flow A), implements
+  dispatch (with concise Markdown progress summary) and generic CLI handoffs:
+  guides entry baseline triage (S1 greenfield / S2 healthy brownfield / S3
+  heavily rotted brownfield) and risk contract onboarding (Flow A), implements
   minimum-ladder rc<N> fixes within strict test budgets (Flow B), runs
   dual-track de-bloating and C1..C3 per-stage PASS anti-rot campaigns (Flow C),
   and packages frozen rc<N> review prompts (Stage R).
@@ -19,10 +19,10 @@ description: >-
 
 1. **先初诊立契约，拍板后再写业务代码**：首次接入先只读初诊确认 `S1 / S2 / S3` 基线状态，绝不在风险契约定稿前抢跑修改业务代码。
 2. **宿主传输层自动切换（互斥按需读取）**：
-   - **存在 `kettu` MCP 时**：读取并遵循 `~/agent-workflow/shared/kettu-dispatch.md`（首次派发前确认运行配置、自动调度专属子会话并刷新本地静态看板，裁决返回 `草案` 或 `待确认` 时停下等待拍板）。
+   - **存在 `kettu` MCP 时**：读取并遵循 `~/agent-workflow/shared/kettu-dispatch.md`（首次派发前确认运行配置、自动调度专属子会话并维护极简 `.workflow/<project>-progress.md` 进度总览，裁决返回 `草案` 或 `待确认` 时停下等待拍板）。
    - **无 `kettu` MCP 时**：读取 `~/agent-workflow/shared/handoff-templates.md`，在维护者确认后于回复末尾输出填好真实绝对路径的下一棒交接代码块。
 3. **裁决优先、最低阶梯与单测试预算**：启用裁决时绝不自行分诊，只按已确认裁决单第 3 节修复；罕见异常默认第 2 级“失败即关闭”；单根因最多 1 条按行为命名的回归测试（`X`/`D` 类不写测试）；给出 `PASS` 后除纯机械升版外立即冻结。
-4. **主会话上下文节流**：业务代码始终由本主会话亲自编写以保持第一作者连续记忆；大范围只读源码检索优先委派宿主内置同回合只读 subagent 回传 `[file:line]` 事实摘要；`/tmp` 沙盒编译测试将冗长输出重定向至临时日志，仅回显失败诊断与计数摘要；看板由 `render-board.sh` 离线生成（零 HTML 上下文开销）。
+4. **主会话上下文节流**：业务代码始终由本主会话亲自编写以保持第一作者连续记忆；大范围只读源码检索优先委派宿主内置同回合只读 subagent 回传 `[file:line]` 事实摘要；`/tmp` 沙盒编译测试将冗长输出重定向至临时日志，仅回显失败诊断与计数摘要。
 
 ---
 
@@ -37,7 +37,7 @@ description: >-
 
 1. 按 `~/agent-workflow/shared/workflow-directory.md` 第 3 节初始化 `<abs-repo-path>/.workflow/{rc,archive}`、工作区 `AGENTS.md` 与 `.git/info/exclude`。
 2. 按 `workflow-directory.md` 第 2.1 节落盘 `<project>-blueprint.md`（标 `状态：已定稿（<date>）`，含实测底层事实与“明确不做清单”）。
-3. 交由裁决起草 `<project>-risk-contract.md`（头部标 `S1 全新立项`；Kettu 环境先核对三方配置已由维护者指定，再按 `kettu-dispatch.md` 场景 A1 新建本对话专属 `arbiter: <project>` 并在回调后运行 `render-board.sh` 刷新本地看板；CLI 环境按 `handoff-templates.md` 输出双代码块；小型脚本不设裁决时由本会话直接按 `risk-contract-template.md` 起草并跑 `lint-handoff.sh`），定稿后进入**阶段 A2**。
+3. 交由裁决起草 `<project>-risk-contract.md`（头部标 `S1 全新立项`；Kettu 环境先核对运行配置已由维护者指定，再按 `kettu-dispatch.md` 场景 A1 新建本对话专属 `arbiter: <project>` 并在回调后更新 `<project>-progress.md`；CLI 环境按 `handoff-templates.md` 输出双代码块；小型脚本不设裁决时由本会话直接按 `risk-contract-template.md` 起草并跑 `lint-handoff.sh`），定稿后进入**阶段 A2**。
 
 ### 路径 A1-S2（健康存量项目首次接入）：先测干净基线定全局契约，再改第一行代码
 
@@ -56,7 +56,7 @@ description: >-
 
 ### 阶段 A2：按定稿契约实现并刷新编写台账
 
-读取 [`builder-discipline.md`](./references/builder-discipline.md) 在预算内实现功能并在 `/tmp` 隔离沙盒跑通本地门禁（新项目首版跑 `defense-metrics.sh` 填入契约基线），按 `workflow-directory.md` 第 2.2 节生成/刷新 `<project>-builder-handoff.md`，随后进入**阶段 R** 送审 `<version>-rc1`。
+读取 [`builder-discipline.md`](./references/builder-discipline.md) 在预算内实现功能并在 `/tmp` 隔离沙盒跑通本地门禁（新项目首版跑 `defense-metrics.sh` 填入契约基线），按 `workflow-directory.md` 第 2.2、2.3 节刷新 `<project>-builder-handoff.md` 与 `<project>-progress.md`，随后进入**阶段 R** 送审 `<version>-rc1`。
 
 ---
 
@@ -64,17 +64,17 @@ description: >-
 
 本会话**首次**进入送审（或经历 `/compact` 上下文压缩后）按需读取以下内部参考；同一会话后续候选轮次（如 `rc2`、`rc3` 或下一阶 `c<n>-rc`）若已在上下文中则直接复用，**无需重复读取**：
 
-1. 读取 [`review-handoff.md`](./references/review-handoff.md)、[`prompt-templates.md`](./references/prompt-templates.md)（常规与 `c<n>-rc` 放行用 `rc-review` / `rc-signoff`；`simplify` 与 `simplify-l<1..3>` 定靶盘点改读 `~/agent-workflow/shared/simplify-and-anti-rot.md`）及 [`sandbox-and-gates.md`](./references/sandbox-and-gates.md) 匹配技术栈小节，采集紧凑冻结指纹落盘 `<abs-prompt-path>`，运行 `lint-handoff.sh` 确保 `fail=0`。
-2. **执行宿主自适应交接**：按 [`review-handoff.md`](./references/review-handoff.md) 第 3 节执行（Kettu 环境按 `kettu-dispatch.md` 自动派发、保留子会话、转交裁决并运行 `render-board.sh` 刷新本地看板；CLI 环境按 `handoff-templates.md` 输出单行评审启动指令块）。
+1. 读取 [`review-handoff.md`](./references/review-handoff.md)、[`prompt-templates.md`](./references/prompt-templates.md)（`rc-review` 首审与 `rc-signoff` 复签通用；`S3` 的 `c<1..3>-rc` 放行一并嵌入 `~/agent-workflow/shared/simplify-and-anti-rot.md` 第 3 节专项核验要求）及 [`sandbox-and-gates.md`](./references/sandbox-and-gates.md) 匹配技术栈小节，采集紧凑冻结指纹落盘 `<abs-prompt-path>`，运行 `lint-handoff.sh` 确保 `fail=0`。
+2. **执行宿主自适应交接**：按 [`review-handoff.md`](./references/review-handoff.md) 第 3 节执行（Kettu 环境按 `kettu-dispatch.md` 自动派发、保留子会话、转交裁决并更新 `<project>-progress.md`；CLI 环境按 `handoff-templates.md` 输出单行评审启动指令块）。
 
 ---
 
 ## 流程 B & C：按确认裁决单修复、第 4 级报批与三层分批精简
 
-1. **流程 B（日常修复与防腐化推进）**：核对裁决单已获维护者确认（Kettu 中先通知裁决落账），严格按 [`builder-discipline.md`](./references/builder-discipline.md) 与裁决单第 3 节修复（禁止堆叠特判补丁或双轨状态真源导致结构腐化）；若需动用**第 4 级新增机制或超改动软上限**，立即暂停写码报裁决与“第 2 级失败即关闭”对比获批后再继续；修复完成后刷新 `<project>-builder-handoff.md` 并走**阶段 R** 送审 `rc<N+1>`；获得 `PASS` 后立即冻结，仅做机械升版并按需加载 `github-release-prep`。
+1. **流程 B（日常修复与防腐化推进）**：核对裁决单已获维护者确认（Kettu 中先通知裁决落账），严格按 [`builder-discipline.md`](./references/builder-discipline.md) 与裁决单第 3 节修复（禁止堆叠特判补丁或双轨状态真源导致结构腐化）；若需动用**第 4 级新增机制或超改动软上限**，立即暂停写码报裁决与“第 2 级失败即关闭”对比获批后再继续；修复完成后刷新 `<project>-builder-handoff.md` 与 `<project>-progress.md` 并走**阶段 R** 送审 `rc<N+1>`；获得 `PASS` 后立即冻结，仅做机械升版并按需加载 `github-release-prep`。
 2. **流程 C（双轨精简与 `C1 → C2 → C3` 深度净空 · 按需读取 `~/agent-workflow/shared/simplify-and-anti-rot.md`）**：
-   - **轨道一（`S1 / S2` 日常轻量保养）**：单次 `simplify` 定靶并获确认后，单批次顺手清理并并入常规 `rc1` 验证；
-   - **轨道二（`S3` 重度治理战役）**：严格串行推进 **`C1`（L1 基线去重）→ `C2`（L2 剥离极端防御与配套测试）→ `C3`（L3 结构除腐，跨模块重整先固化 `<project>-blueprint.md`）**；**每一阶 `C<n>` 均须完整跑完“`simplify-l<n>` 单层定靶锁单 → 按单专注施工（禁混他层与新功能）→ 阶段 R `c<n>-rc1..rc3` 独立评审与裁决签发 `PASS` → 冻结新基线”闭环后，才准启动下一阶 `C<n+1>`**。
+   - **轨道一（`S1 / S2` 日常轻量保养）**：由本编写会话结合契约第 8 节待办与只读自查单批次完成清理（涉及行为取舍先请维护者确认），直接走常规 `rc1` 放行验收；
+   - **轨道二（`S3` 重度治理战役）**：严格串行推进 **`C1`（L1 基线去重）→ `C2`（L2 剥离极端防御与配套测试）→ `C3`（L3 结构除腐，跨模块重整先固化 `<project>-blueprint.md`）**；**每一阶 `C<n>` 均由本会话按层只读摸底并专注施工（禁混他层与新功能，不派前置盘点评审）→ 阶段 R `c<n>-rc1..rc3` 独立评审与裁决签发 `PASS` → 冻结新基线后，才准启动下一阶 `C<n+1>`**。
 
 ## 关联文件索引
 
@@ -82,12 +82,11 @@ description: >-
 | --- | --- |
 | [`builder-discipline.md`](./references/builder-discipline.md) | 阶段 A2 / 流程 B 写码与修补时读取：修复阶梯、改动软上限与测试预算 |
 | [`review-handoff.md`](./references/review-handoff.md) | 阶段 R 送审打包时必读：紧凑指纹采集、质检与自适应派发规程 |
-| [`prompt-templates.md`](./references/prompt-templates.md) | 阶段 R 送审打包时选读：`rc-review`、`rc-signoff` 放行骨架（`simplify` 见下方共享专篇） |
+| [`prompt-templates.md`](./references/prompt-templates.md) | 阶段 R 送审打包时选读：`rc-review` 首审与 `rc-signoff` 复签放行骨架 |
 | [`sandbox-and-gates.md`](./references/sandbox-and-gates.md) | 阶段 R 送审打包时按技术栈选读：`/tmp` 沙盒配方与分层门禁清单 |
-| `~/agent-workflow/shared/simplify-and-anti-rot.md` | `S3` 重度治理或触发流程 C 时必读：双轨分流、`C1→C2→C3` 单阶 `PASS` 闭环与 `simplify[-l1..3]` 骨架 |
+| `~/agent-workflow/shared/simplify-and-anti-rot.md` | `S3` 重度治理或触发流程 C 时必读：双轨分流、L1–L3 边界与 `C1→C2→C3` 单阶 `PASS` 闭环 |
 | `~/agent-workflow/builder/skills/github-release-prep/SKILL.md` | 获得 `PASS` 后准备 GitHub 发版时按需读取：预打包与精简 Release Notes |
-| `~/agent-workflow/shared/kettu-dispatch.md` | Kettu 环境专用：星型子会话派发与本地 `.workflow/<project>-board.html` 看板协同 |
-| `~/agent-workflow/shared/scripts/render-board.sh` | 里程碑节点调用：离线生成零上下文静态 HTML 进度看板 `.workflow/<project>-board.html` |
+| `~/agent-workflow/shared/kettu-dispatch.md` | Kettu 环境专用：星型子会话派发与 `.workflow/<project>-progress.md` 进度协同 |
 | `~/agent-workflow/shared/handoff-templates.md` | 通用 CLI 环境专用：跨角色手工交接与 `/compact` 恢复短句模板 |
 | `~/agent-workflow/shared/realism-and-disposition.md` | 三方共用的 `M/R/X/D` 现实性分级、处置矩阵与 0–4 级修复阶梯 |
 | `~/agent-workflow/shared/workflow-directory.md` | `.workflow/` 目录规范、五步初始化清单与顶层文档骨架 |

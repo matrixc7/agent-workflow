@@ -1,6 +1,6 @@
 # Kettu 桌面端单窗口落地指南：从新项目到存量工程实操
 
-> 在 **Kettu 桌面端**中运行本工作流时，会话自动加载 [`kettu-dispatch.md`](../shared/kettu-dispatch.md)：你全程在 **1 个编写主会话窗口**中对话，开局显式指定三方的“`宿主工具 / 模型 / 思考强度 [ / 工具权限]`”，后台自动调度本对话专属评审与裁决子会话（所有子会话保留在左侧栏不自动归档，无需开启 Kettu 原生“产物”与“工作流”功能），并离线生成本地 HTML 进度看板 `.workflow/<project>-board.html`。
+> 在 **Kettu 桌面端**中运行本工作流时，会话自动加载 [`kettu-dispatch.md`](../shared/kettu-dispatch.md)：你全程在 **1 个编写主会话窗口**中对话，开局显式指定三方的“`宿主工具 / 模型 / 思考强度 [ / 工具权限]`”，后台自动调度本对话专属评审与裁决子会话（所有子会话保留在左侧栏不自动归档，无需开启 Kettu 原生“产物”与“工作流”功能），并在里程碑节点维护 40 行内的极简 Markdown 进度总览 `.workflow/<project>-progress.md`。
 
 ---
 
@@ -26,7 +26,7 @@ flowchart LR
     U["维护者 (仅在主窗口对话)"] <--> B["编写主会话 (builder-workflow)"]
     B -->|"start_session (所有子会话保留不归档)"| R["评审子会话 (review: <version>-<rc> (<project>))"]
     B <-->|"start_session / send_message (本主对话专属复用，保留不归档)"| A["裁决子会话 (arbiter: <project>)"]
-    B -->|"render-board.sh (0 HTML 上下文)"| K["本地静态进度看板 (.workflow/<project>-board.html)"]
+    B -->|"里程碑随手更新 (≤40 行)"| K["极简进度总览 (.workflow/<project>-progress.md)"]
 ```
 
 ---
@@ -38,15 +38,15 @@ flowchart LR
    ```text
    方案定了。请按 builder-workflow 进入 v0.1.0 立项（编写为当前 agy / neon / xhigh / full access；评审用 codex / 6-astra / high / agent；裁决用 pi / glm5.3 / max）。
    ```
-   - **后台自动发生的 4 件事**：① 在仓内建好 `.workflow/{rc,archive}`、`AGENTS.md`（写入 `.git/info/exclude`，`git status` 保持全空）与 `<project>-blueprint.md`；② 记录当前主对话 `main_session_id` 与三方配置至 `<project>-builder-handoff.md`；③ 左侧栏自动新建本对话专属的 `arbiter: <project>` 起草 `<project>-risk-contract.md`（`草案`）并跑通 `lint-handoff.sh`；④ 裁决回调后，自动运行 [`render-board.sh`](../shared/scripts/render-board.sh) 生成 `.workflow/<project>-board.html`，并在主窗口回复中直接展示契约草案待拍板推荐表与看板 `file://` 链接。
-3. **确认契约并原地编码**：查看对话中的推荐表（或浏览器打开 `<project>-board.html` 一屏纵览全景），在主窗口回复 `按推荐确认，开始实现 v0.1.0`。主会话通知裁决定稿契约后，在当前窗口写完代码并在 `/tmp` 沙盒跑通本地测试、运行 [`defense-metrics.sh`](../shared/scripts/defense-metrics.sh) 写入基线。
+   - **后台自动发生的 4 件事**：① 在仓内建好 `.workflow/{rc,archive}`、`AGENTS.md`（写入 `.git/info/exclude`，`git status` 保持全空）与 `<project>-blueprint.md`；② 记录当前主对话 `main_session_id` 与三方配置至 `<project>-builder-handoff.md`；③ 左侧栏自动新建本对话专属的 `arbiter: <project>` 起草 `<project>-risk-contract.md`（`草案`）并跑通 `lint-handoff.sh`；④ 裁决回调后，同步更新 `.workflow/<project>-progress.md`，并在主窗口回复中直接展示契约草案待拍板推荐表与文档 `file://` 链接。
+3. **确认契约并原地编码**：查看对话中的推荐表（或点击 `<project>-progress.md` 一屏速览全局进度），在主窗口回复 `按推荐确认，开始实现 v0.1.0`。主会话通知裁决定稿契约后，在当前窗口写完代码并在 `/tmp` 沙盒跑通本地测试、运行 [`defense-metrics.sh`](../shared/scripts/defense-metrics.sh) 写入基线。
 4. **一键跑完“独立评审 → 裁决分诊”两跳（所有子会话保留不归档）**：你在终端试用核心命令满意后，在主窗口发送 `开始 rc1 评审`。主会话自动完成：
    - 采集紧凑冻结指纹生成 `rc1-prompt.md` → 按已确认配置拉起评审子会话（`review: v0.1.0-rc1 (<project>)`）；
    - 评审在 `/tmp` 沙盒实测完回调 → 主会话自动拷回 `/tmp/` 报告（如有）、清除未读角标并**保留全部子会话在左侧栏供你随时查阅**、不自行分诊直接 `send_message` 转交本对话专属的 `arbiter: <project>`；
-   - 裁决验零漂移、过滤掉 `X` 类极端假想写出 `rc1-decision.md`（`待确认`）回调 → 主会话刷新 `.workflow/<project>-board.html` 并在主窗口贴出 `rc1` 待拍板分诊表等待你确认。
+   - 裁决验零漂移、过滤掉 `X` 类极端假想写出 `rc1-decision.md`（`待确认`）回调 → 主会话同步更新 `.workflow/<project>-progress.md` 并在主窗口贴出 `rc1` 待拍板分诊表等待你确认。
 5. **原地修复放行与发版复盘**：
    - 若为 `HOLD`：回复 `按推荐确认`，主会话保留完整编码记忆原地最小修复并自动跑 `rc2` 复签；
-   - 获得 `PASS` 后：主会话冻结业务代码、仅做机械升版，在 `/tmp/<project>-v0.1.0-release/` 备齐产物与终端发布命令；你在终端亲自完成提交推送与 GitHub Release 后，回主窗口说一句 `v0.1.0 已发布`，主会话自动呼叫裁决完成五分钟复盘并刷新本地 `<project>-board.html` 看板。
+   - 获得 `PASS` 后：主会话冻结业务代码、仅做机械升版，在 `/tmp/<project>-v0.1.0-release/` 备齐产物与终端发布命令；你在终端亲自完成提交推送与 GitHub Release 后，回主窗口说一句 `v0.1.0 已发布`，主会话自动呼叫裁决完成五分钟复盘并更新 `<project>-progress.md`。
 
 ---
 
@@ -76,21 +76,21 @@ flowchart LR
    ```
 3. **主窗口拍板定稿 → 按 `S2 / S3` 轨道分流推进**：
    - 若为 **`S2`**：回复 `按推荐确认，开始写 v1.3.0`，主会话改业务代码并按 `v1.2.0..当前工作树` 跑 `rc1` 增量评审；
-   - 若为 **`S3`**：回复 `按推荐确认止血版契约，开始 C1 第一阶去重定靶`，主会话按下方 3.3 的轨道二逐阶闯关。
+   - 若为 **`S3`**：回复 `按推荐确认止血版契约，开始 C1 第一阶去重施工`，主会话按下方 3.3 的轨道二逐阶推进。
 
 ### 3.3 `S3` 深度净空闯关（轨道二）与 `S2` 常规演进
 
-- **`S3` 项目的 `C1 → C2 → C3` 串行深度净空（每阶必须拿到 `PASS` 才进下一阶）**：
-  1. **`C1`（L1 基线去重）**：`simplify-l1` 单层只读深扫 → 裁决锁单 → 编写去重施工 → **`c1-rc1` 独立评审与裁决签发 `PASS`** → 冻结干净基线 1；
-  2. **`C2`（L2 剥离极端防御与测试）**：在基线 1 上跑 `simplify-l2` 深扫 → 裁决核对不伤 `M/R` 底线后锁单 → 成套切除 `X` 类防御、对抗测试与测试注入钩子 → **`c2-rc1` 独立评审实测 `M/R` 零受损并由裁决签发 `PASS`** → 冻结脱水基线 2；
-  3. **`C3`（L3 结构除腐与演进重塑）**：在脱水基线 2 上结合下一阶段方向跑 `simplify-l3` 深扫 → 跨模块重整先写入 `<project>-blueprint.md`（严禁混入新业务功能）→ 结构理顺施工 → **`c3-rc1` 完整门禁评审与裁决签发 `PASS`** → 裁决将契约更新为 `S2 健康存量` 并收紧棘轮预算，正式毕业转入常规开发。
-- **`S2` 项目的常规演进**：常规小版本直接沿用 `已定稿` 契约进入编码与 `rc1` 送审；跨大版本新增风险面时先请本对话裁决子会话做契约增量修订；版本间偶有小幅冗余时跑单轮综合 `simplify`（轨道一）顺手保养。
+- **`S3` 项目的 `C1 → C2 → C3` 串行深度净空（评审方仅执行 `c<n>-rc` 阶段放行验收，每阶拿到 `PASS` 才进下一阶）**：
+  1. **`C1`（L1 基线去重）**：编写主会话只读摸清重复切口并专注完成去重施工 → **`c1-rc1` 独立评审与裁决签发 `PASS`** → 冻结干净基线 1；
+  2. **`C2`（L2 剥离极端防御与测试）**：编写在基线 1 上成套切除契约范围外的 `X` 类防御、对抗测试与测试注入钩子 → **`c2-rc1` 独立评审实测 `M/R` 零受损并由裁决签发 `PASS`** → 冻结脱水基线 2；
+  3. **`C3`（L3 结构除腐与演进重塑）**：编写在脱水基线 2 上理顺结构（跨模块重整先写入 `<project>-blueprint.md`，严禁混入新业务功能）→ **`c3-rc1` 完整门禁评审与裁决签发 `PASS`** → 裁决将契约更新为 `S2 健康存量` 并收紧棘轮预算，正式毕业转入常规开发。
+- **`S2` 项目的常规演进**：常规小版本直接沿用 `已定稿` 契约进入编码与 `rc1` 送审；跨大版本新增风险面时先请本对话裁决子会话做契约增量修订；版本间偶有小幅冗余时走轨道一由编写单批次顺手清理并入常规 `rc1` 验证。
 
 ---
 
 ## 4. 主会话上下文节流、新开对话隔离与 `/compact` 重连
 
-- **日常自动节流（无需拆分独立编写子会话）**：编写主会话保持唯一亲手写码人身份以确保试用微调与 `rc2` 修复时的第一作者记忆连续，同时通过三项规则剥离过程噪音——大范围只读源码检索优先下沉给宿主内置同回合只读 subagent（仅回传 `[file:line]` 事实摘要）、`/tmp` 沙盒编译测试将完整日志落临时文件（对话仅回显报错与计数摘要）、HTML 进度看板统一通过 `render-board.sh` 脚本离线生成至 `.workflow/<project>-board.html`（主会话零 HTML 上下文占用）。
+- **日常自动节流（无需拆分独立编写子会话）**：编写主会话保持唯一亲手写码人身份以确保试用微调与 `rc2` 修复时的第一作者记忆连续，同时通过两项规则剥离过程噪音——大范围只读源码检索优先下沉给宿主内置同回合只读 subagent（仅回传 `[file:line]` 事实摘要）、`/tmp` 沙盒编译测试将完整日志落临时文件（对话仅回显报错与计数摘要），并将面向你查阅的全局进度浓缩在 40 行内、零哈希噪音的 `.workflow/<project>-progress.md` 中。
 - **新开主对话严格隔离 vs. 同主对话 `/compact` 重连**：
   - `.workflow/<project>-builder-handoff.md` 同时记录了当前编写主会话 `main_session_id` 与本对话专属裁决子会话 `arbiter_session_id`（标题 `arbiter: <project>`）。
   - **在同一个主对话内**执行 `/compact`（或重启 Kettu 后仍在原主对话继续输入 `读取 .workflow/<project>-builder-handoff.md 继续推进`）时，因 `main_session_id` 一致，主会话会自动接回原专属裁决子会话。

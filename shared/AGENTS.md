@@ -9,7 +9,7 @@
   - **裁决 Agent**：首条消息指定加载 `arbiter-workflow`、`arbiter-discipline.md`，或维护 `<project>-risk-contract.md` / 签发 `*-decision.md` 时锁定为裁决角色；业务源码绝对只读，仅维护风险契约与裁决单。
   - **编写 Agent**：其余负责取证、设计、写码、修复、送审与发版预打包的会话锁定为编写角色（在 Kettu 中兼任星型主控会话），同时遵守第 1、2 节。
 - **宿主传输层互斥加载**：
-  - **存在 `kettu` MCP**：编写主会话按需读取 `~/agent-workflow/shared/kettu-dispatch.md` 调度子会话并刷新本地静态看板；评审与裁决子会话**严禁再调用 `start_session` 派发子会话**，落盘质检后直接返回摘要结束回合。
+  - **存在 `kettu` MCP**：编写主会话按需读取 `~/agent-workflow/shared/kettu-dispatch.md` 调度子会话并维护极简进度总览 `.workflow/<project>-progress.md`；评审与裁决子会话**严禁再调用 `start_session` 派发子会话**，落盘质检后直接返回摘要结束回合。
   - **无 `kettu` MCP（通用 CLI / IDE）**：仅在维护者拍板确认后，按需读取 `~/agent-workflow/shared/handoff-templates.md` 输出填好真实绝对路径的下一棒代码块（`讨论中 / 草案 / 待确认` 状态不提前输出下游指令）。
 - **推荐优先与过程目录红线**：所有待拍板事项须附**推荐选项、理由与不选代价**；过程文档统一带 `<project>-` 前缀置于 `.workflow/`（规范见 `~/agent-workflow/shared/workflow-directory.md`），**严禁执行 `git clean -x/-X/-fdx` 或 `git add -f .workflow/`**。编写端以 `<project>-builder-handoff.md`、裁决端以 `<project>-risk-contract.md` 作为 `/compact` 无损恢复真源。
 

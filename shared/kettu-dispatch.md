@@ -1,6 +1,6 @@
-# Kettu 星型会话自动派发与本地看板协同协议（仅 Kettu 环境按需加载）
+# Kettu 星型会话自动派发与进度协同协议（仅 Kettu 环境按需加载）
 
-> 本文件位于 `~/agent-workflow/shared/kettu-dispatch.md`，**仅在当前会话挂载了 `kettu` MCP 服务时由编写主会话读取**（无 `kettu` MCP 的通用 CLI 环境改读同目录 `handoff-templates.md`）。编写主会话作为用户唯一交互窗口，通过 Kettu MCP 自动调度隶属当前对话的专属评审与裁决子会话，并通过 `render-board.sh` 生成零上下文占用的本地静态看板 `.workflow/<project>-board.html`（不依赖 Kettu 原生 Artifact 产物或工作流功能）。
+> 本文件位于 `~/agent-workflow/shared/kettu-dispatch.md`，**仅在当前会话挂载了 `kettu` MCP 服务时由编写主会话读取**（无 `kettu` MCP 的通用 CLI 环境改读同目录 `handoff-templates.md`）。编写主会话作为用户唯一交互窗口，通过 Kettu MCP 自动调度隶属当前对话的专属评审与裁决子会话，并在里程碑节点维护 40 行内的极简纯 Markdown 进度总览 `.workflow/<project>-progress.md`（不调用 Kettu 原生 Artifact 产物或工作流功能）。
 
 ---
 
@@ -12,7 +12,7 @@
    - **所有子会话统一保留不自动归档（8 子会话硬上限兜底）**：日常**严禁对任何子会话（含评审、裁决及其他按需子会话）自动调用 `archive_session`**；每次读取完子会话回调后仅调用 `mark_session_read` 清除未读角标，将全部子会话原样保留在左侧栏供维护者随时查阅并自行管理。**仅当**同一主对话下累计未归档子会话达到 Kettu 引擎硬上限（`8` 个）导致 `start_session` 被拒时，主会话才停下提示维护者手动/确认归档旧会话或新开主对话。
 2. **调用规范（禁调 Kettu 原生 Artifact）**：
    - Kettu MCP 参数须传原生对象（Object）；`mark_session_read`（及维护者明确授权时的 `archive_session`）通过 `call_kettu_tool(tool="<name>", arguments={...})` 调用；跨会话发消息调用 **Kettu MCP 的 `send_message`**（参数 `{"id": "<session_id>", "text": "..."}`）。
-   - **不调用 Kettu 原生 Artifact**：不调用 `create_artifact` / `update_artifact` / `read_comments`，统一使用本地 `render-board.sh` 生成静态 HTML 看板。
+   - **不调用 Kettu 原生 Artifact**：不调用 `create_artifact` / `update_artifact` / `read_comments`，统一使用本地 `.workflow/<project>-progress.md` 汇总极简可读进度。
 3. **开局显式指定运行配置（3 必填 + 1 选填，严禁静默盲选）**：
    - 当前主对话首次派发任何子会话前，必须确保维护者已为本对话显式指定**编写、评审、裁决**三方的运行配置（不设独立裁决的小型脚本可标 `裁决方：无`，仅指定编写与评审两方），统一格式为 **`宿主工具 (agent) / 模型 (model) / 思考强度 (effort) [ / 工具权限 (mode)]`**：
      - **前三项必填，第四项“工具权限”选填**：当目标宿主未启用 Kettu 权限注入（如 `pi`），或希望沿用宿主默认/继承主会话权限时，直接省略第四项；调用 `start_session` 时，对省略权限项或 `list_agents()` 无可用 `modes` 的宿主**完全省略 `mode` 字段**（若某模型在 `list_agents()` 中不支持 `effort` 参数则后台自动省略 `effort`）。
@@ -24,11 +24,11 @@
        - 评审方：请提供 宿主工具 / 模型 / 思考强度 [ / 工具权限]
        - 裁决方：请提供 宿主工具 / 模型 / 思考强度 [ / 工具权限]（不设独立裁决的小型脚本请填“无”）
        ```
-     - **标题命名规范**：评审子会话每轮候选或定靶盘点（`<rc>` 含 `rc1..rc3`、`simplify`、`simplify-l1..l3`、`c1-rc1..c3-rc3`）新开，标题固定为 `review: <version>-<rc> (<project>)`；裁决子会话在当前主对话内专属复用，标题固定为 `arbiter: <project>`。
+     - **标题命名规范**：评审子会话在每个二值放行候选轮次（`<rc>` 为常规 `rc1..rc3` 或 `S3` 分阶净空 `c1-rc1..c3-rc3`）新开，标题固定为 `review: <version>-<rc> (<project>)`；裁决子会话在当前主对话内专属复用，标题固定为 `arbiter: <project>`。
 4. **新开主对话严格隔离专属子会话**：
    - 每个新开的编写主对话拥有自己独立的裁决与评审子会话。**严禁调用 `list_sessions` 按标题跨对话搜索或接管旧对话留下的 `arbiter: <project>` 子会话**。
    - 主会话仅当 `<project>-builder-handoff.md` 中记录的 `main_session_id` 与无参 `get_session()` 返回的当前 `id` **完全一致**时（即同一主对话 `/compact` 或重启恢复），才复用其中的 `arbiter_session_id`；只要 `id` 不同，即视为新开主对话，必须重新确认本对话三方配置并通过 `start_session` 新建隶属当前主对话的专属 `arbiter: <project>` 子会话，同时将新的 `main_session_id`、`arbiter_session_id` 与已确认配置覆盖写入 `<project>-builder-handoff.md`。
-5. **维护者拍板红线与本地看板刷新**：`评审子会话 → 主会话回收报告（所有子会话均保留不归档） → 转交本对话裁决子会话` 自动连续流转；但每当裁决产出 `草案` 风险契约或 `待确认` 裁决单时，编写主会话**必须运行 `render-board.sh <abs-repo-path>` 刷新 `.workflow/<project>-board.html`，在对话回复中直接输出精炼待拍板推荐表与看板/文档 `file://` 链接，并停下等待维护者确认**，严禁越权代确认或提前改业务代码。
+5. **维护者拍板红线与极简进度同步**：`评审子会话 → 主会话回收报告（所有子会话均保留不归档） → 转交本对话裁决子会话` 自动连续流转；每当裁决产出 `草案` 风险契约或 `待确认` 裁决单时，编写主会话**同步更新 `.workflow/<project>-progress.md`（≤ 40 行），在对话回复中直接输出精炼待拍板推荐表与 `[<project>-progress.md](file://<abs-repo-path>/.workflow/<project>-progress.md)` 等相关文档 `file://` 链接，并停下等待维护者确认**，严禁越权代确认或提前改业务代码。
 
 ---
 
@@ -57,13 +57,13 @@
   ```text
   维护者已确认：<确认意见或微调点>。请将 <abs-risk-contract-path 或 abs-decision-path> 更新为已定稿/已确认（<date>），同步更新风险契约进度指针与对应台账，运行 lint-handoff.sh 确认 fail=0 后回复落账摘要结束回合。
   ```
-- **场景 C：`rc<N>`（或 `simplify`）报告返回后请求零漂移核验与分诊**（同对话已建裁决时用 `send_message`；若已有定稿契约项目在新主对话中首次触发分诊，则用 `start_session` 并在首段补上场景 A1 的三条技能/纪律必读路径；首版省略 `<prev-tag>`）：
+- **场景 C：`rc<N>`（或 `c<1..3>-rc<N>`）报告返回后请求零漂移核验与分诊**（同对话已建裁决时用 `send_message`；若已有定稿契约项目在新主对话中首次触发分诊，则用 `start_session` 并在首段补上场景 A1 的三条技能/纪律必读路径；首版省略 `<prev-tag>`）：
   ```text
-  <project> <version>-<rc> 评审报告已就绪于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核零漂移，按 arbiter-workflow 流程 B（simplify 报告按流程 C 三层规划）分诊并写入裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验 fail=0），在回复中给出结论复核与待拍板推荐表结束回合。
+  <project> <version>-<rc> 评审报告已就绪于 <abs-report-path>（提示词 <abs-prompt-path>，风险契约 <abs-risk-contract-path>）。请先运行 capture-fingerprint.sh <abs-repo-path> 与 defense-metrics.sh <abs-repo-path> <prev-tag> 复核零漂移，按 arbiter-workflow 流程 B 分诊并写入裁决单 <abs-decision-path>（状态标“待确认”，经 lint-handoff.sh 校验 fail=0），在回复中给出结论复核与待拍板推荐表结束回合。
   ```
-- **场景 D：大版本契约增量修订、第 4 级机制报批、流程 C 三层瘦身规划或发版后五分钟复盘**（同对话用 `send_message`，新对话首次调用时先 `start_session` 加载裁决技能与既有风险契约）：按对应流程传入事实参数，请裁决更新契约草案或返回对比推荐表。
+- **场景 D：大版本契约增量修订、第 4 级机制报批、流程 C 跨模块边界确认或发版后五分钟复盘**（同对话用 `send_message`，新对话首次调用时先 `start_session` 加载裁决技能与既有风险契约）：按对应流程传入事实参数，请裁决更新契约草案或返回对比推荐表。
 
-### 2.2 拉起独立评审子会话（每轮 `rc<N>` 或 `simplify` 新开，保留在左侧栏不自动归档）
+### 2.2 拉起独立评审子会话（每个 `rc<N>` 或 `c<1..3>-rc<N>` 候选轮次新开，保留在左侧栏不自动归档）
 
 按本对话已确认的评审方配置（`agent`、`model`、`effort`，以及选填的 `mode`；未指定权限或宿主无 `modes` 时省略 `mode`）调用 `start_session`（`title: "review: <version>-<rc> (<project>)"`）：
 
@@ -76,7 +76,7 @@
 
 ---
 
-## 3. 零上下文本地 HTML 进度看板与 Kettu 项目记忆
+## 3. 极简 Markdown 进度总览与 Kettu 项目记忆
 
-- **零上下文静态进度看板（`.workflow/<project>-board.html`）**：在契约草案/定稿、每轮裁决单待确认/已确认、放行与版本复盘节点，编写主会话直接调用一行 `bash ~/agent-workflow/shared/scripts/render-board.sh <abs-repo-path>`，由脚本只读解析 `.workflow/` 自动生成离线单文件 `<abs-repo-path>/.workflow/<project>-board.html`（主会话零 HTML Token 开销），并在对话回复中附上 `[<project>-board.html](file://<abs-repo-path>/.workflow/<project>-board.html)` 可点击链接与精炼待拍板摘要。磁盘 `.workflow/` Markdown 文件仍是唯一机器质检真源。
+- **极简进度总览（`.workflow/<project>-progress.md`）**：按同目录 `workflow-directory.md` 第 2.3 节骨架维护（严格控制在 40 行内，只记人类关心的轨道状态、代码与测试行数演进、待拍板事项与各轮一句话摘要，零 SHA256 与 UUID 噪音），在契约定稿、每轮送审/裁决与版本收尾时随手更新几行，并在回复中附上可点击 `file://` 链接。
 - **节制使用 Kettu 项目记忆**：仅在维护者明确要求或发现关键非显式环境怪癖时调用 `remember(layer="project")`，不记轮次流水账，也不以历史记忆替代新开主对话的三方配置显式确认。

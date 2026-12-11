@@ -1,6 +1,6 @@
 # `<project>` `<version>` `<rc>` 裁决单模板（Decision Memo）
 
-> 存放位置：`<abs-repo-path>/.workflow/rc/<project>-<version>-<rc>-decision.md`（`<rc>` 为 `rc1`～`rc3`、`c1-rc1..c3-rc3`，定靶盘点为 `simplify` 或 `simplify-l1..l3`），与同轮提示词和评审报告并列。
+> 存放位置：`<abs-repo-path>/.workflow/rc/<project>-<version>-<rc>-decision.md`（`<rc>` 为常规 `rc1`～`rc3` 或 `S3` 分阶净空 `c1-rc1..c3-rc3`），与同轮提示词和评审报告并列。
 >
 > **起草与质检硬约束**：
 > - 初稿状态一律标为 `待确认`，每项待决内容必须附**推荐选项、理由与不选该项的代价**；未获维护者回复确认前，严禁提前输出发往编写会话的施工指令。
@@ -19,8 +19,8 @@
 
 ## 1. 结论复核
 
-- 评审结论：<PASS / HOLD；simplify 定靶盘点填“定靶盘点（无 PASS/HOLD）”>，报告计数 P0=<0> / P1=<0> / P2=<0>
-- 裁决结论：<PASS / HOLD / rc3三选一；simplify 定靶盘点填“定靶锁单（无 PASS/HOLD）”>
+- 评审结论：<PASS / HOLD>，报告计数 P0=<0> / P1=<0> / P2=<0>
+- 裁决结论：<PASS / HOLD / rc3三选一>
 - 裁决依据：<一句话引用 realism-and-disposition.md 处置矩阵或风险契约具体条款；改判时写明原因>
 
 ## 2. 逐项分诊表

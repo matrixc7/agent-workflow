@@ -6,7 +6,7 @@
 
 ## 统一占位符口径
 
-- `<project>`：项目短名；`<version>` / `<next-version>`：**统一带 `v` 前缀**的版本号（如 `v0.1.0`）；`<prev-tag>`：上一已发布 Git Tag（首版省略）；`<rc>` / `<next-rc>`：候选或精简轮次（`rc1`～`rc3`、`simplify`、`simplify-l1..l3` 或 `c1-rc1..c3-rc3`）。
+- `<project>`：项目短名；`<version>` / `<next-version>`：**统一带 `v` 前缀**的版本号（如 `v0.1.0`；`S3` 治理期亦可用分支名如 `main`）；`<prev-tag>`：上一已发布 Git Tag（首版省略）；`<rc>` / `<next-rc>`：二值放行候选轮次（常规 `rc1`～`rc3` 或 `S3` 分阶净空 `c1-rc1..c3-rc3`）。
 - `<abs-workflow-home>`：本 `agent-workflow` 仓库展开绝对路径；`<abs-repo-path>`：目标业务仓库展开绝对路径。
 - `<abs-blueprint-path>` / `<abs-risk-contract-path>` / `<abs-builder-handoff-path>`：`.workflow/` 顶层文件的真实绝对路径。
 - `<abs-prompt-path>` / `<abs-report-path>` / `<abs-decision-path>` / `<abs-next-prompt-path>`：`.workflow/rc/` 下候选文件的真实绝对路径。
@@ -68,7 +68,7 @@
 
 ## 4. 发版后复盘与 `/compact` 上下文恢复
 
-- **发版完成 → 裁决五分钟复盘**：`<project> <version> 已完成发布。请仅读取风险契约 <abs-risk-contract-path> 与本版 rc/*-decision.md 裁决单（无需重读各轮 prompt/report），运行 defense-metrics.sh <abs-repo-path> <prev-tag>，按 arbiter-workflow 流程 D 完成五问复盘、归档第 8 节已完结待办并更新风险契约（跑 lint-handoff.sh 校验），给出下一版本范围推荐。`
-- **复盘确认下一版（或轨道一轻量保养 / 轨道二 `S3` 第 `C<n>` 阶开工）→ 编写开工**：`<project> <next-version> 实施范围已在风险契约/裁决单确认（契约：<abs-risk-contract-path>）：<本版功能目标，或轨道二 C<n> 单阶批准清单（严禁混入他层与新功能）>。请读取契约、<abs-builder-handoff-path>（及 ~/agent-workflow/shared/simplify-and-anti-rot.md，如为精简治理）推进实现，完成后生成 <next-version>-<rc1 或 c<n>-rc1> 评审提示词（轨道二须待本阶获裁决 PASS 冻结新基线后才准启动下一阶）。`
+- **发版完成 → 裁决五分钟复盘**：`<project> <version> 已完成发布。请仅读取风险契约 <abs-risk-contract-path> 与本版 rc/*-decision.md 裁决单（无需重读各轮 prompt/report），运行 defense-metrics.sh <abs-repo-path> <prev-tag>，按 arbiter-workflow 流程 D 在回复中完成五问复盘（勿向契约追加复盘章节），原位刷新风险契约当前生效态并直接从第 8 节删除已完结待办（跑 lint-handoff.sh 校验），给出下一版本范围推荐。`
+- **复盘确认下一版（或轨道一轻量保养 / 轨道二 `S3` 第 `C<n>` 阶开工）→ 编写开工**：`<project> <next-version> 实施范围已在风险契约确认（契约：<abs-risk-contract-path>）：<本版功能目标，或轨道二 C<n> 单阶清理目标（严禁混入他层与新功能）>。请读取契约、<abs-builder-handoff-path>（及 ~/agent-workflow/shared/simplify-and-anti-rot.md，如为精简治理）推进实现，完成后刷新 <project>-progress.md 并生成 <next-version>-<rc1 或 c<n>-rc1> 评审提示词（轨道二须待本阶获裁决 PASS 冻结新基线后才准启动下一阶）。`
 - **编写 `/compact` 恢复**：`你是 <project> 的编写 Agent。请依次读取 <abs-builder-handoff-path>、<abs-risk-contract-path>（及 <abs-blueprint-path>，如有）恢复上下文；先用三句话复述工作树状态、核心避坑约束与紧接下一步，再继续推进：<动作>。`
 - **裁决 `/compact` 恢复**：`你是 <project> 的裁决 Agent（业务仓库 <abs-repo-path> 源码只读）。请读取 <abs-risk-contract-path> 与 <abs-workflow-home>/arbiter/skills/arbiter-workflow/SKILL.md 恢复上下文；先用三句话复述当前候选轮次进度、机制观察账与紧接下一个决策点。`

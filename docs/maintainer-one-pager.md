@@ -1,6 +1,6 @@
 # 维护者一页纸：用比例防御推进工程
 
-> 写给项目维护者本人。同一套技能自动适应运行环境：在 **Kettu 桌面端**中你只需在 1 个主窗口对话、结合对话摘要与零上下文本地 HTML 进度看板拍板（详见 [`kettu.md`](./kettu.md)）；在通用 CLI / 独立 IDE 中每个确认节点自动吐出填好真实路径的下一棒交接代码块（详见 [`walkthrough.md`](./walkthrough.md)）。
+> 写给项目维护者本人。同一套技能自动适应运行环境：在 **Kettu 桌面端**中你只需在 1 个主窗口对话、结合对话摘要与 40 行内的极简 `.workflow/<project>-progress.md` 进度总览拍板（详见 [`kettu.md`](./kettu.md)）；在通用 CLI / 独立 IDE 中每个确认节点自动吐出填好真实路径的下一棒交接代码块（详见 [`walkthrough.md`](./walkthrough.md)）。
 
 ## 1. 一个核心判断
 
@@ -14,7 +14,7 @@
 
 | 会话窗口 | 专属目录 | 维护的核心文档 | 流转规律 |
 | --- | --- | --- | --- |
-| `builder: <project>` | [`../builder/`](../builder/skills/builder-workflow/SKILL.md) | `<project>-blueprint.md`（新项目）<br>`<project>-builder-handoff.md` | 多轮取证定方案后触发裁决起草契约；送审 `rc<N>` 触发独立评审；发版输出终端命令与复盘 |
+| `builder: <project>` | [`../builder/`](../builder/skills/builder-workflow/SKILL.md) | `<project>-blueprint.md`（新项目）<br>`<project>-builder-handoff.md`<br>`<project>-progress.md`（≤ 40 行） | 多轮取证定方案后触发裁决起草契约；送审 `rc<N>` 触发独立评审；发版输出终端命令与复盘 |
 | `arbiter: <project>` | [`../arbiter/`](../arbiter/skills/arbiter-workflow/SKILL.md) | `<project>-risk-contract.md`<br>`rc/<project>-<version>-rc<N>-decision.md` | 契约定稿授权编写实现；裁决单确认后驱动最小修复或冻结发版；复盘更新契约（Kettu 中与所属编写主对话绑定且保留在侧边栏不自动归档） |
 | `review: <version>-rc<N> (<project>)` | [`../reviewer/`](../reviewer/reviewer-discipline.md) | `rc/<project>-<version>-rc<N>-report.md` | 所在工具零配置；每轮新开执行独立评审（Kettu 中所有子会话均保留在侧边栏不自动归档），写完报告转交裁决 |
 | 终端 | — | — | 执行发布命令与 `.workflow/` 归档备份 |
@@ -34,7 +34,7 @@
 
 ## 4. 每个版本要看的漂移信号
 
-发布后由裁决会话做复盘。出现任意两条，下一版就该启动 `simplify` 三层盘点与流程 C 精简防腐化：
+发布后由裁决会话做复盘。出现任意两条，下一版就该按流程 C 启动代码精简与防腐化清理：
 
 - 新问题大多出在上一轮刚修的代码里，或同一模块连续叠加布尔开关与特判补丁。
 - 同一个问题编号被反复重开。
@@ -53,8 +53,8 @@
 - **评审会话中途提问时的统一回复**：`按提示词和纪律文件自行判断；无法安全执行的标为未验证，不扩大权限。`
 - **看到极端假设被当成阻断项（发给裁决）**：`这条属于 X 类，请记入已接受风险台账，不改代码、不写测试。`
 - **编写侧想新增锁/状态/子系统（发给编写）**：`这属于修复阶梯第 4 级，请暂停写码，写清真实触发场景与预估行数交裁决会话对比“第 2 级失败即关闭”并报我批准。`
-- **健康项目日常轻量保养（轨道一，发给编写主会话）**：`请按 shared/simplify-and-anti-rot.md 轨道一发起一次单轮 simplify 轻量体检，顺手清理零星重复与刚冒头的过度防御。`
-- **重度腐化项目启动 `C1 → C2 → C3` 串行深度净空（轨道二，发给编写主会话）**：`本项目定为 S3 重度治理，请严格按 shared/simplify-and-anti-rot.md 轨道二执行：先锁止血版风险契约并暂停新业务功能，从 C1（simplify-l1 纯去重）开始逐阶推进；每一阶必须完整跑完单层定靶、施工、独立评审与裁决 c<n>-rc 拿到 PASS 冻结基线后，才准进入下一阶。`
+- **健康项目日常轻量保养（轨道一，发给编写主会话）**：`请结合风险契约第 8 节待办与 shared/simplify-and-anti-rot.md 轨道一，只读梳理并单批次清理当前零星重复与刚冒头的过度防御，跑通沙盒测试后走 rc1 送审。`
+- **重度腐化项目启动 `C1 → C2 → C3` 串行深度净空（轨道二，发给编写主会话）**：`本项目定为 S3 重度治理，请严格按 shared/simplify-and-anti-rot.md 轨道二执行：先锁止血版风险契约并暂停新业务功能，从 C1（L1 纯去重）开始由你按层专注施工；每一阶施工冻结后必须经独立评审与裁决 c<n>-rc 拿到 PASS 冻结基线，才准进入下一阶。`
 
 ## 6. 六个工程默认值（不确定时就用它们）
 

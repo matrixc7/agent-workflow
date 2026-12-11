@@ -5,7 +5,7 @@
 #   - 按文件名或 subtype 自动识别文档种类：
 #     * contract : 文件名为 *risk-contract*.md，或 subtype=contract
 #     * decision : 文件名为 *-decision.md，或 subtype=decision
-#     * prompt   : 文件名为 *-prompt.md，subtype ∈ rc-review | rc-signoff | simplify（若省略则按 *-[c1..3-]rc1- / *-[c1..3-]rc2..3- / *-simplify[-l1..3]- 自动推断；向后兼容旧原型名）
+#     * prompt   : 文件名为 *-prompt.md，subtype ∈ rc-review | rc-signoff（若省略则按 *-[c1..3-]rc1- / *-[c1..3-]rc2..3- 自动推断；向后兼容旧原型名）
 # 退出码：
 #   0 = 通过（可能含 WARN，须人工逐条核实每条 WARN 是否有契约依据）
 #   1 = 存在 FAIL，必须修改文档后重跑
@@ -32,12 +32,12 @@ base = os.path.basename(path)
 PROMPT_ARCHS = {
     "rc-review": 24000,
     "rc-signoff": 15000,
-    "simplify": 24000,
     # Backward-compatible legacy aliases
     "targeted-signoff": 8000,
     "round-signoff": 15000,
     "incremental-review": 20000,
     "full-audit": 26000,
+    "simplify": 24000,
     "simplification-review": 26000,
 }
 
@@ -51,8 +51,6 @@ else:
     kind = "prompt"
     if sub in PROMPT_ARCHS:
         arch = sub
-    elif re.search(r"-simplify(?:-l[123])?-prompt\.md$", base):
-        arch = "simplify"
     elif re.search(r"-rc1-prompt\.md$", base):
         arch = "rc-review"
     else:
@@ -165,6 +163,17 @@ if kind == "contract":
     ):
         if not re.search(pat, text):
             say_fail(f"风险契约缺少必备章节“{label}”。")
+    # 锁死固定 1～8 节当前态结构：禁止扩建第 9 节及以上或追加历史复盘章节
+    contract_h2s = []
+    for ln, line in prose_lines:
+        mh2 = re.match(r"^##\s+(.+)$", line.strip())
+        if mh2:
+            h2_title = mh2.group(1).strip()
+            contract_h2s.append((ln, h2_title))
+            if re.match(r"^(?:9|[1-9][0-9]+)\.", h2_title) or re.search(r"复盘记录|收尾复盘|流程\s*D", h2_title):
+                say_fail(f"风险契约严格固定为 1～8 节当前生效态快照，禁止扩建超纲或历史复盘章节（行 {ln}: '## {h2_title}'）。")
+    if len(contract_h2s) > 8:
+        say_fail(f"风险契约二级章节数为 {len(contract_h2s)}（上限 8 节），请保持模板 1～8 节固定结构并移除临时或历史过程章节。")
     # 重点扫描“必须守住的承诺”一节是否写进了全称大话
     m_in = re.search(r"##\s*\d*\.?\s*必须守住的承诺(.*?)(?:\n##\s|\Z)", text, re.S)
     scope_in = m_in.group(1) if m_in else text
@@ -181,9 +190,8 @@ elif kind == "decision":
     elif re.search(r"状态：\s*待确认", text):
         say_warn("当前裁决单状态为“待确认”；维护者确认后请改为“已确认”再交编写会话执行。")
 
-    is_simplify_decision = bool(re.search(r"-simplify(?:-l[123])?-decision\.md$", base))
     is_pass = bool(re.search(r"裁决结论：\s*`?PASS`?", text))
-    if not is_pass and not is_simplify_decision:
+    if not is_pass:
         for req in ("现实性", "改动上限"):
             if req not in text:
                 say_fail(f"非 PASS 裁决单缺少“{req}”约束。")
@@ -212,12 +220,8 @@ else:
 
     if "风险契约" not in text:
         say_fail("缺少风险契约引用（应写明风险契约文件绝对路径，并声明契约外场景只记观察）。")
-    if arch in ("simplify", "simplification-review"):
-        if not re.search(r"不是发版放行签核|无\s*`?PASS\s*/\s*HOLD`?", text):
-            say_warn("simplify 盘点提示词建议显式声明“不是发版放行签核（无 PASS/HOLD 结论）”。")
-    else:
-        if not re.search(r"P2[^。\n]{0,20}不(?:阻断|计入放行|影响放行)", text):
-            say_fail("缺少“P2 不阻断放行”的结论规则。")
+    if not re.search(r"P2[^。\n]{0,20}不(?:阻断|计入放行|影响放行)", text):
+        say_fail("缺少“P2 不阻断放行”的结论规则。")
     if not re.search(r"现实性|M/R/X|`M`.*`R`.*`X`", text):
         say_fail("缺少现实性分级（M/R/X）要求。")
     if arch in ("rc-signoff", "round-signoff", "targeted-signoff"):
