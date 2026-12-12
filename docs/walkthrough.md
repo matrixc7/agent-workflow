@@ -18,11 +18,11 @@ cp -r ~/agent-workflow/arbiter/skills/* ~/.gemini/config/skills/
 
 你需要三类会话，开局前先为三方明确选定各自的**宿主工具、模型、思考强度（及选填的工具权限，如 `pi` 等无权限管理档位的宿主可省略）**，建议优先搭配不同模型家族，裁决与评审避免使用同一模型：
 
-| 会话 | 工具与配置（示范） | 生命周期与维护的顶层文档 |
+| 会话 | 工具与配置（按需显式指定） | 生命周期与维护的顶层文档 |
 | --- | --- | --- |
-| `builder: memo-vault` | Antigravity（如 `gemini-4-neon / xhigh / Full access`） | 长期复用；维护静态蓝图 `memo-vault-blueprint.md`、动态台账 `memo-vault-builder-handoff.md` 与极简进度总览 `memo-vault-progress.md` |
-| `arbiter: memo-vault` | Pi 或独立窗口（如 `zai-glm-5-3 / max`） | 本对话周期内复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
-| `review: v0.1.0-rc<N> (memo-vault)` | Codex 或另一独立窗口（如 `gpt-6-astra / high / agent`） | **每个 `rc<N>`（或 `S3` 分阶 `c<1..3>-rc<N>`）放行轮次新开**，零配置，只写当轮 `*-report.md` |
+| `builder: memo-vault` | `<编写宿主> / <模型> / <思考强度> [ / <权限>]` | 长期复用；维护静态蓝图 `memo-vault-blueprint.md`、动态台账 `memo-vault-builder-handoff.md` 与极简进度总览 `memo-vault-progress.md` |
+| `arbiter: memo-vault` | `<裁决宿主> / <模型> / <思考强度> [ / <权限>]` | 本对话周期内复用；仅维护单份活契约 `memo-vault-risk-contract.md`（内含进度、机制观察账、已接受风险与待办） |
+| `review: v0.1.0-rc<N> (memo-vault)` | `<评审宿主> / <模型> / <思考强度> [ / <权限>]` | **每个 `rc<N>`（或 `S3` 分阶 `c<1..3>-rc<N>`）放行轮次新开**，零配置，只写当轮 `*-report.md` |
 
 ---
 

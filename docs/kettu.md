@@ -19,7 +19,7 @@
    - 全新项目请先在终端执行 `mkdir -p ~/my-tool && git -C ~/my-tool init -b main`，将其添加为独立 Project 后再新建主会话。
 3. **设好编写主会话顶部配置，并在开局主动指定三方运行参数（3 必填 + 1 选填）**：
    - **统一格式**：**`宿主工具（agent）/ 模型（model）/ 思考强度（effort）[ / 工具权限（mode）]`**。前三项必填，第四项“工具权限”选填（如 `pi` 等未注入 Kettu 权限管理的宿主直接省略第四项，派发时自动不传 `mode`）；开局漏填必填项时，主会话仅发 4 行短句提示补齐，绝不替选。
-   - **权限与沙盒执行**：编写主会话直接在窗口顶部栏选定（如 `antigravity / gemini-4-neon / xhigh / Full access`）；Codex 担任评审时建议选 `agent`（或 `workspace-write`，勿选会把 `/tmp` 锁为只读的 `read-only`），使子会话直接在 `/tmp` 沙盒跑编译与测试（仓库零改动由 [`capture-fingerprint.sh`](../shared/scripts/capture-fingerprint.sh) 前后字节级指纹校验保障）。
+   - **权限与沙盒执行**：编写主会话直接在窗口顶部栏自行选定宿主、模型、思考强度与权限；若选用 Codex 担任评审，建议选 `agent`（或 `workspace-write`，勿选会把 `/tmp` 锁为只读的 `read-only`），使子会话直接在 `/tmp` 沙盒跑编译与测试（仓库零改动由 [`capture-fingerprint.sh`](../shared/scripts/capture-fingerprint.sh) 前后字节级指纹校验保障）。
 
 ```mermaid
 flowchart LR
@@ -33,10 +33,10 @@ flowchart LR
 
 ## 2. 场景一：全新项目（`S1`）从 0 到 `v0.1.0` 发版的具体落地
 
-1. **多轮只读探索**：在 Kettu 目标项目下新建 1 个编写主会话（例如选 `antigravity`、模型 `gemini-4-neon`、思考强度 `xhigh`、权限 `Full access`），发出初步想法并注明“先做只读取证和方案推敲，不要写业务代码”；来回探讨摸清底层事实并砍掉臃肿设计。
+1. **多轮只读探索**：在 Kettu 目标项目下新建 1 个编写主会话（在窗口顶部栏选好你本次希望使用的宿主、模型、思考强度与权限），发出初步想法并注明“先做只读取证和方案推敲，不要写业务代码”；来回探讨摸清底层事实并砍掉臃肿设计。
 2. **一句话触发立项、指定三方配置与契约起草**：
    ```text
-   方案定了。请按 builder-workflow 进入 v0.1.0 立项（编写为当前 agy / neon / xhigh / full access；评审用 codex / 6-astra / high / agent；裁决用 pi / glm5.3 / max）。
+   方案定了。请按 builder-workflow 进入 v0.1.0 立项（编写沿用当前窗口配置；评审用 <评审宿主>/<模型>/<思考强度>[/<权限>]；裁决用 <裁决宿主>/<模型>/<思考强度>[/<权限>]）。
    ```
    - **后台自动发生的 4 件事**：① 在仓内建好 `.workflow/{rc,archive}`、`AGENTS.md`（写入 `.git/info/exclude`，`git status` 保持全空）与 `<project>-blueprint.md`；② 记录当前主对话 `main_session_id` 与三方配置至 `<project>-builder-handoff.md`；③ 左侧栏自动新建本对话专属的 `arbiter: <project>` 起草 `<project>-risk-contract.md`（`草案`）并跑通 `lint-handoff.sh`；④ 裁决回调后，同步更新 `.workflow/<project>-progress.md`，并在主窗口回复中直接展示契约草案待拍板推荐表与文档 `file://` 链接。
 3. **确认契约并原地编码**：查看对话中的推荐表（或点击 `<project>-progress.md` 一屏速览全局进度），在主窗口回复 `按推荐确认，开始实现 v0.1.0`。主会话通知裁决定稿契约后，在当前窗口写完代码并在 `/tmp` 沙盒跑通本地测试、运行 [`defense-metrics.sh`](../shared/scripts/defense-metrics.sh) 写入基线。
@@ -66,13 +66,13 @@ flowchart LR
 
 ### 3.2 存量项目首次接入的三步操作
 
-1. **打开存量项目做只读初诊**：在 Kettu 左侧栏打开该存量项目新建主会话（如 `antigravity / gemini-4-neon / xhigh / Full access`），发送：
+1. **打开存量项目做只读初诊**：在 Kettu 左侧栏打开该存量项目新建主会话（在顶部栏选定本次使用的宿主、模型、思考强度与权限），发送：
    ```text
    这是已发到 v1.2.0 的存量项目，下一版我计划往 XX 方向演进。请先跑当前干净基线的 defense-metrics.sh 并只读抽检核心模块，不要改代码，先初诊判断本项目属于 S2 健康存量还是 S3 重度治理，并和我敲定范围边界。
    ```
 2. **确认状态路线、零侵入初始化并起草全局契约**：确认 `S2`（直接做 `v1.3.0` 新功能）或 `S3`（先定止血契约走 `C1→C2→C3`）后发送：
    ```text
-   同意定为 S2（或 S3）。这是存量项目首次接入 builder-workflow（编写为当前 agy / neon / xhigh / full access；评审用 codex / 6-astra / high / agent；裁决用 pi / glm5.3 / max），请初始化 .workflow/（保留原仓 AGENTS.md 不动，用 .agents/rules/agent-workflow.md 本地忽略并存），并拉起裁决会话结合本仓现有 README/构建清单、v1.2.0 实测度量基线与刚敲定的范围外清单，起草首份全局风险契约。
+   同意定为 S2（或 S3）。这是存量项目首次接入 builder-workflow（编写沿用当前窗口配置；评审用 <评审宿主>/<模型>/<思考强度>[/<权限>]；裁决用 <裁决宿主>/<模型>/<思考强度>[/<权限>]），请初始化 .workflow/（保留原仓 AGENTS.md 不动，用 .agents/rules/agent-workflow.md 本地忽略并存），并拉起裁决会话结合本仓现有 README/构建清单、v1.2.0 实测度量基线与刚敲定的范围外清单，起草首份全局风险契约。
    ```
 3. **主窗口拍板定稿 → 按 `S2 / S3` 轨道分流推进**：
    - 若为 **`S2`**：回复 `按推荐确认，开始写 v1.3.0`，主会话改业务代码并按 `v1.2.0..当前工作树` 跑 `rc1` 增量评审；
